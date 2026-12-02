@@ -24,9 +24,10 @@ body {
   min-height: 100vh;
   background: var(--page);
   color: var(--ink);
-  /* One grotesque, varied by weight and size. Helvetica Neue where it exists,
-     then the closest metric match, so the setting holds either way. */
-  font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  /* One grotesque, varied by weight and size. Helvetica Neue where it exists
+     (Apple devices), Inter everywhere else, so the light weights stay light on
+     Windows too instead of falling to Arial. */
+  font-family: "Helvetica Neue", var(--font-inter), Arial, system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

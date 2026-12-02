@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import { getSettings } from "@/lib/settings";
 import "./globals.css";
 
 const DESCRIPTION = "Portfolio Neže Sevčnikar – izbrani arhitekturni projekti, raziskave in besedila.";
 const TITLE = "Neža Sevčnikar – Portfolio";
+
+/**
+ * Inter, for screens without Helvetica Neue (Windows, Android), where the
+ * stack would otherwise fall to Arial, which has no light weight. Not
+ * preloaded: an Apple device finds Helvetica Neue first and never fetches it.
+ */
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-inter",
+  display: "swap",
+  preload: false,
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.nezasevcnikar.eu";
 
@@ -54,7 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="sl">
+    <html lang="sl" className={inter.variable}>
       <body>
         {children}
         {/* Vercel Web Analytics: page views without cookies, so no consent banner
