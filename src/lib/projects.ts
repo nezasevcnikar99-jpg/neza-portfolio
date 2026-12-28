@@ -234,13 +234,30 @@ export function columnLayout(projects: Project[], count = COLUMNS): Project[][] 
 
   const columns: Project[][] = Array.from({ length: count }, () => []);
   const heights = new Array<number>(count).fill(0);
+  // Where the written pieces already stand, so the next keeps clear of them.
+  const texts: { col: number; top: number; bottom: number }[] = [];
+  const shortestOf = (pool: number[]) =>
+    pool.reduce((best, i) => (heights[i] < heights[best] - 0.05 ? i : best), pool[0]);
+
   for (const p of [...projects].sort((a, b) => b.year - a.year)) {
     const all = heights.map((_, i) => i);
-    const allowed = isText(p) ? all.filter((i) => !columns[i].length || !isText(columns[i].at(-1)!)) : all;
-    const pool = allowed.length ? allowed : all;
-    const shortest = pool.reduce((best, i) => (heights[i] < heights[best] - 0.05 ? i : best), pool[0]);
-    columns[shortest].push(p);
-    heights[shortest] += height(p) + GAP;
+    let pool = all;
+    if (isText(p)) {
+      // Not on another written piece, nor beside one in the next column.
+      const notOnOne = all.filter((i) => !columns[i].length || !isText(columns[i].at(-1)!));
+      const clear = notOnOne.filter((i) =>
+        texts.every(
+          (t) =>
+            Math.abs(t.col - i) !== 1 ||
+            Math.min(t.bottom, heights[i] + 1) - Math.max(t.top, heights[i]) < 0.25
+        )
+      );
+      pool = clear.length ? clear : notOnOne.length ? notOnOne : all;
+    }
+    const col = shortestOf(pool);
+    columns[col].push(p);
+    if (isText(p)) texts.push({ col, top: heights[col], bottom: heights[col] + 1 });
+    heights[col] += height(p) + GAP;
   }
   return columns;
 }
