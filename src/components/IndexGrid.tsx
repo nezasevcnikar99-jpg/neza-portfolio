@@ -13,7 +13,7 @@ type Phone = { side: PhoneSide; order: number };
  * else the first photograph or visualisation in the gallery, or failing that
  * its first drawing — faint behind the quote, a plan reads well too.
  */
-function secondPicture(p: Project, hero: Media | null): Media | null {
+export function secondPicture(p: Project, hero: Media | null): Media | null {
   const chosen = typeof p.hoverImage === "object" ? (p.hoverImage as Media | null) : null;
   if (chosen?.url && chosen.mimeType?.startsWith("image/")) return chosen;
   const pictures = (p.gallery ?? [])

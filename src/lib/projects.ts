@@ -215,6 +215,36 @@ export function phoneLayout(projects: Project[]): Map<string, { side: PhoneSide;
   return out;
 }
 
+/**
+ * The desktop's columns: every picture at its own proportions, one column wide,
+ * dealt in the admin's order (newest year first) to whichever column is
+ * shortest so far, so the newest work runs across the top and the columns end
+ * close together. A written piece without a picture is a square; it avoids a
+ * column whose last piece is also written, so two never stand one on another.
+ */
+export function columnLayout(projects: Project[], count = COLUMNS): Project[][] {
+  const hero = (p: Project) => (typeof p.heroImage === "object" ? p.heroImage : null);
+  const isText = (p: Project) => !hero(p)?.url;
+  const height = (p: Project) => {
+    const h = hero(p);
+    return h?.width && h?.height ? h.height / h.width : 1;
+  };
+  // The space between two pieces, as a share of a column's width.
+  const GAP = 0.3;
+
+  const columns: Project[][] = Array.from({ length: count }, () => []);
+  const heights = new Array<number>(count).fill(0);
+  for (const p of [...projects].sort((a, b) => b.year - a.year)) {
+    const all = heights.map((_, i) => i);
+    const allowed = isText(p) ? all.filter((i) => !columns[i].length || !isText(columns[i].at(-1)!)) : all;
+    const pool = allowed.length ? allowed : all;
+    const shortest = pool.reduce((best, i) => (heights[i] < heights[best] - 0.05 ? i : best), pool[0]);
+    columns[shortest].push(p);
+    heights[shortest] += height(p) + GAP;
+  }
+  return columns;
+}
+
 export function buildIndexCells(projects: Project[]): Cell[] {
   // Newest work first, and within a year in the order set by dragging in the
   // admin: the projects are dealt into the figure strictly in that sequence.

@@ -1749,3 +1749,177 @@ html.landing-passed section.landing {
     padding: 24px 0;
   }
 }
+
+/* --- Index: four free columns (desktop) ----------------------------------- */
+
+/* Under the masthead's four cells, each column lined up with the cell above:
+   the pictures sit where the cell's text does, at their own proportions, with
+   only white around them. The phone keeps its stack (.index-grid). */
+.index-cols {
+  --cols: 4;
+  --module: calc(100cqw / var(--cols));
+  --inset: calc(var(--module) * 0.11);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-items: start;
+  padding: calc(var(--inset) * 1.4) 0 calc(var(--inset) * 3);
+  border-top: 1px solid var(--rule);
+}
+
+.index-grid {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .index-cols {
+    display: none;
+  }
+  .index-grid {
+    display: grid;
+  }
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--inset) * 2.6);
+  padding: 0 var(--inset);
+}
+
+/* To compare: the masthead's rules carried down between the columns. */
+.with-rules .index-cols {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.with-rules .col {
+  padding-top: calc(var(--inset) * 1.4);
+  padding-bottom: calc(var(--inset) * 3);
+  border-left: 1px solid var(--rule);
+  align-self: stretch;
+}
+.with-rules .col:last-child {
+  border-right: 1px solid var(--rule);
+}
+
+.col-item {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.col-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--fill);
+}
+
+.col-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The second picture comes up over the first, in the same frame. */
+.col-alt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.col-alt.is-whole {
+  box-sizing: border-box;
+  object-fit: contain;
+  padding: 4%;
+  background: var(--sheet);
+}
+
+.col-item:hover .col-alt,
+.col-item:focus-visible .col-alt {
+  opacity: 1;
+}
+
+/* A written piece: a square of the frame's fill with its line, which turns
+   to the essays' sky under the pointer. */
+.col-type {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 1;
+  padding: clamp(14px, 1.6cqw, 26px);
+  transition: background-color 0.35s ease;
+}
+
+.col-type-text {
+  font-weight: 300;
+  font-size: clamp(14px, 1.2cqw, 22px);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.col-item.is-text:hover .col-type,
+.col-item.is-text:focus-visible .col-type {
+  background: var(--sky);
+}
+
+/* The label at the pointer: name, then kind and year, then the line. */
+.col-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 300px;
+  padding: 10px 12px 11px;
+  background: var(--sheet);
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.col-cursor.is-on {
+  opacity: 1;
+}
+
+.col-cursor-title {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.col-cursor-meta {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.col-cursor-quote {
+  margin-top: 6px;
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Rising into place, one column a moment after the other. */
+.index-cols.reveal .col-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--c) * 90ms);
+}
+
+.index-cols.reveal .col-item.is-in {
+  opacity: 1;
+  transform: none;
+}
