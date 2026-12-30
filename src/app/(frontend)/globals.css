@@ -18,8 +18,8 @@
   --bar: 84px;
   --bar-pad: 32px;
   /* The page's foot, thinner still. */
-  --foot: 60px;
-  --foot-pad: 24px;
+  --foot: 48px;
+  --foot-pad: 18px;
 }
 
 @theme inline {
