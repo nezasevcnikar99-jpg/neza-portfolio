@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProjectCollage, { type Slide } from "@/components/ProjectCollage";
 import EssayFigures from "@/components/EssayFigures";
+import ProjectSlider from "@/components/ProjectSlider";
 import { getProjectBySlug, getNextProject } from "@/lib/projects-data";
 import { href, kind, localize, T, type Lang } from "@/lib/i18n";
 import type { Media } from "@/payload-types";
@@ -121,6 +122,9 @@ export default async function ProjectView({ slug, lang }: { slug: string; lang: 
         other={lang === "sl" ? `/en/projects/${slug}` : `/projects/${slug}`}
       />
 
+      {/* On a phone the pictures come first, one at a time, and the writing follows. */}
+      {!isEssay && <ProjectSlider slides={slides} title={project.title} kindLabel={kind(lang, project.category)} lang={lang} />}
+
       <div className={isEssay ? "ruled project-grid essay-grid" : "ruled project-grid"}>
         <aside className="cell project-side">
           <Link href={href(lang, "/")} className="project-back">
@@ -130,6 +134,9 @@ export default async function ProjectView({ slug, lang }: { slug: string; lang: 
           <span className="page-label">
             {kind(lang, project.category)} · {project.year}
           </span>
+
+          {/* The project's line, at the head of the writing under the pictures (phone only). */}
+          {!isEssay && project.quote?.trim() && <p className="project-quote-m">{`\u00bb${project.quote.trim()}\u00ab`}</p>}
 
           {project.subtitle && <p className="project-subtitle">{project.subtitle}</p>}
           {!isEssay && project.intro && <p className="project-intro">{project.intro}</p>}

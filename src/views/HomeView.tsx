@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import IndexGrid from "@/components/IndexGrid";
+import IndexStrip from "@/components/IndexStrip";
 import IndexColumns from "@/components/IndexColumns";
 import Landing from "@/components/Landing";
 import LandingPass from "@/components/LandingPass";
@@ -40,7 +40,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <div className="sheet after-landing" lang={lang}>
         <Header title={T[lang].projects} lang={lang} other={counterpart(lang, href(lang, "/"))} />
         <IndexColumns projects={projects} lang={lang} />
-        <IndexGrid projects={projects} lang={lang} />
+        <IndexStrip projects={projects} lang={lang} />
         <Footer />
       </div>
     </>

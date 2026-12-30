@@ -1923,3 +1923,276 @@ html.landing-passed section.landing {
   opacity: 1;
   transform: none;
 }
+
+/* --- Phone: the strip that travels sideways -------------------------------- */
+
+/* The index's strip and a project's pictures, both swiped sideways. Only on a
+   phone; the desktop has its columns and its collage. */
+.strip-wrap,
+.project-quote-m {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .strip-wrap {
+    display: flex;
+    flex-direction: column;
+    /* The strip takes the first screen under the masthead, centred in it,
+       with the filters and the line at the foot. */
+    min-height: calc(100svh - 170px);
+    padding: 24px 0 26px;
+  }
+
+  .strip {
+    /* The piece in the middle, and how far its neighbours tuck in towards it:
+       they stand apart, smaller, with white between. */
+    --w: 60cqw;
+    --o: 2.2cqw;
+    display: flex;
+    margin-block: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 0 calc((100cqw - var(--w)) / 2 + var(--o));
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip-item {
+    flex: 0 0 var(--w);
+    margin: 0 calc(var(--o) * -1);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+  }
+  .strip-item[hidden] {
+    display: none;
+  }
+
+  .strip-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--fill);
+    transition:
+      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 0.55s ease;
+  }
+  .strip-wrap.is-live .strip-item:not(.is-current) .strip-frame {
+    transform: scale(0.72);
+    filter: grayscale(1);
+  }
+  .strip-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .strip-frame img.is-whole {
+    box-sizing: border-box;
+    object-fit: contain;
+    padding: 6%;
+  }
+
+  /* A written piece: its line on the frame's fill, sky blue in the middle. */
+  .strip-type {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 16px 22px 16px 16px;
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    transition: background-color 0.5s ease;
+  }
+  .strip-wrap.is-live .strip-item.is-current .strip-type {
+    background: var(--sky);
+  }
+
+  .strip-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 20px;
+    text-align: center;
+    transition: opacity 0.4s ease;
+  }
+  .strip-wrap.is-live .strip-item:not(.is-current) .strip-caption {
+    opacity: 0;
+  }
+  .strip-title {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .strip-meta {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--faint);
+  }
+
+  .strip-filters {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .strip-filters button {
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    color: var(--faint);
+    cursor: pointer;
+  }
+  .strip-filters button::before {
+    content: "/";
+  }
+  .strip-filters button.is-on {
+    color: var(--ink);
+  }
+
+  /* How far along: a hairline with a short heavier stroke that moves. */
+  .strip-progress {
+    position: relative;
+    display: block;
+    height: 1px;
+    margin: 10px var(--page-pad) 0;
+    background: var(--rule);
+  }
+  .strip-progress i {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: var(--ink);
+    transition:
+      left 0.3s ease,
+      width 0.3s ease;
+  }
+  .strip-wrap:not(.is-live) .strip-filters,
+  .strip-wrap:not(.is-live) .strip-progress {
+    visibility: hidden;
+  }
+
+  /* A project: one picture at a time, whole on white, its caption under it. */
+  .project-strip {
+    min-height: 0;
+    padding: 22px 0 10px;
+  }
+  /* A little narrower than the screen, so the next picture shows at the edge. */
+  .project-strip .strip {
+    --w: 84cqw;
+    --o: 0cqw;
+    margin: 0;
+    padding: 0 8cqw;
+  }
+  .slide {
+    flex: 0 0 var(--w);
+    transition: opacity 0.4s ease;
+    height: min(66svh, 560px);
+    margin: 0;
+    padding: 0 3cqw;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .strip-wrap.is-live .slide:not(.is-current) {
+    opacity: 0.4;
+  }
+  .slide-hint {
+    margin: 12px 0 0;
+    font-size: 11px;
+    color: var(--faint);
+    text-align: center;
+    transition: opacity 0.5s ease;
+  }
+  .strip-wrap.was-moved .slide-hint {
+    opacity: 0;
+  }
+  .slide img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100% - 36px);
+    object-fit: contain;
+  }
+  .slide figcaption {
+    min-height: 1.4em;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--faint);
+    text-align: center;
+  }
+  .slide-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px var(--page-pad) 0;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .slide-bar .strip-progress {
+    flex: 1;
+    margin: 0;
+  }
+
+  /* With the slider above, the page's own pictures would repeat them. */
+  .project-strip ~ .project-grid > .cell-shot,
+  .project-strip ~ .project-grid > .cell-more {
+    display: none;
+  }
+
+  /* The writing under the pictures: the line centred, then the text, then the
+     facts as ruled rows. */
+  .project-strip ~ .project-grid .project-facts {
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .project-strip ~ .project-grid .project-fact {
+    display: grid;
+    grid-template-columns: 6em 1fr;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .project-strip ~ .project-grid .project-fact dt {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--faint);
+  }
+  .project-strip ~ .project-grid .project-fact dd {
+    font-size: 13px;
+  }
+  .project-strip ~ .project-grid .project-side {
+    border-top: 1px solid var(--rule);
+    padding-top: 30px;
+  }
+
+  .project-quote-m {
+    display: block;
+    margin: 6px 0 4px;
+    font-weight: 300;
+    font-size: 21px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
