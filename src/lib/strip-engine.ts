@@ -1,6 +1,6 @@
 /**
  * One strip that travels sideways, shared by the index's strip and a project's
- * pictures on a desktop. The piece in the middle stands at full size and in
+ * pictures, on a desktop and on a phone. The piece in the middle stands at full size and in
  * colour; the others shrink and turn grey with their distance from it, so the
  * move between two pieces is one continuous change rather than a jump.
  *
@@ -14,6 +14,10 @@ export type Strip = {
   step: (d: number) => void;
   layout: () => void;
   setItems: (items: HTMLElement[]) => void;
+  /** Hold the strip under a finger or the mouse, moved this many pixels. */
+  drag: (px: number) => void;
+  /** Let go: on to the next piece in direction d, or back where it was (0). */
+  release: (d: number) => void;
   readonly current: number;
   destroy: () => void;
 };
@@ -98,6 +102,37 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
     o.onChange(0);
   };
 
+  // One piece's step, in pixels: the middle piece's half, the gap, the next
+  // one's half. A drag of that far moves the strip by one whole piece.
+  const unit = () => {
+    const big = items[0]?.offsetWidth ?? 1;
+    return big / 2 + big * o.gap + (big * o.small) / 2;
+  };
+
+  const drag = (px: number) => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    const last = items.length - 1;
+    let p = target - px / unit();
+    // Past either end it gives, but only a little.
+    if (p < 0) p = p / 3;
+    if (p > last) p = last + (p - last) / 3;
+    pos = p;
+    from = p;
+    layout();
+  };
+
+  const release = (d: number) => {
+    const n = Math.max(0, Math.min(items.length - 1, target + d));
+    from = pos;
+    if (n !== target) {
+      target = n;
+      o.onChange(n);
+    }
+    t0 = performance.now();
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+
   layout();
   o.onChange(0);
 
@@ -106,6 +141,8 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
     step: (d) => go(target + d),
     layout,
     setItems,
+    drag,
+    release,
     get current() {
       return target;
     },
@@ -159,21 +196,61 @@ export function stripInput(
       quiet = window.setTimeout(release, 220);
     }
   };
+  // A finger or the mouse held down carries the strip with it; let go past a
+  // short way and it goes on to the next piece, else it settles back.
   let startX: number | null = null;
+  let startY = 0;
+  let dragging = false;
   let moved = false;
+  let lastX = 0;
+  let lastT = 0;
+  let speed = 0;
   const onDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
     startX = e.clientX;
+    startY = e.clientY;
+    lastX = e.clientX;
+    lastT = e.timeStamp;
+    speed = 0;
+    dragging = false;
     moved = false;
+  };
+  const onMove = (e: PointerEvent) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!dragging) {
+      if (Math.abs(dx) < 8) return;
+      // Mostly downwards: the page is being scrolled, not the strip.
+      if (Math.abs(dy) > Math.abs(dx)) {
+        startX = null;
+        return;
+      }
+      dragging = true;
+    }
+    const dt = e.timeStamp - lastT;
+    if (dt > 0) speed = (e.clientX - lastX) / dt;
+    lastX = e.clientX;
+    lastT = e.timeStamp;
+    strip()?.drag(dx);
   };
   const onUp = (e: PointerEvent) => {
     if (startX === null) return;
     const dx = e.clientX - startX;
     startX = null;
     const s = strip();
-    if (s && Math.abs(dx) > 60) {
-      moved = true;
-      s.step(-Math.sign(dx));
-    }
+    if (!s || !dragging) return;
+    dragging = false;
+    moved = true;
+    // Far enough, or a quick flick, moves on; otherwise back where it was.
+    const go = Math.abs(dx) > 50 || Math.abs(speed) > 0.4 ? -Math.sign(dx) : 0;
+    s.release(go);
+  };
+  const onCancel = () => {
+    if (startX === null) return;
+    startX = null;
+    if (dragging) strip()?.release(0);
+    dragging = false;
   };
   // A drag that moved the strip is not also a click on what it ended over.
   const onClick = (e: MouseEvent) => {
@@ -194,14 +271,18 @@ export function stripInput(
 
   area.addEventListener("wheel", onWheel, { passive: false });
   area.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
   area.addEventListener("click", onClick, true);
   area.addEventListener("dragstart", noDrag);
   window.addEventListener("keydown", onKey);
   return () => {
     area.removeEventListener("wheel", onWheel);
     area.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onCancel);
     area.removeEventListener("click", onClick, true);
     area.removeEventListener("dragstart", noDrag);
     window.removeEventListener("keydown", onKey);

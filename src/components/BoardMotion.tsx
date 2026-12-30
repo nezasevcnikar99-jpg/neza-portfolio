@@ -168,14 +168,21 @@ export default function BoardMotion() {
     window.addEventListener("resize", onResize);
 
     root.classList.add("is-live");
+    // A phone has the strip only; the grid is the desktop's choice.
+    const phone = window.matchMedia("(max-width: 900px)");
     let start = "grid";
     try {
       start = sessionStorage.getItem(KEY) === "strip" ? "strip" : "grid";
     } catch {}
-    setView(start, false);
+    setView(phone.matches ? "strip" : start, false);
+    const onPhone = () => {
+      if (phone.matches) setView("strip", false);
+    };
+    phone.addEventListener("change", onPhone);
 
     return () => {
       root.classList.remove("is-live");
+      phone.removeEventListener("change", onPhone);
       grid.classList.remove("is-waiting", "is-drawing");
       seen?.disconnect();
       stopInput();

@@ -7,7 +7,8 @@ import { href, T, type Lang } from "@/lib/i18n";
  * The desktop's quiet masthead over the index and a project: the name on the
  * left, where you are in the middle, the pages and the language on the right.
  * On a project the pages give way to a cross that closes it. It stays at the
- * top while the page moves under it. Phones keep the ruled masthead (Header).
+ * top while the page moves under it. On a phone the pages drop to a second
+ * row of their own, under the name, as on Niansa.
  */
 export default async function TopBar({
   lang = "sl",
@@ -24,6 +25,13 @@ export default async function TopBar({
 }) {
   const settings = await getSettings();
   const t = T[lang];
+  const pages = (
+    <>
+      <Link href={href(lang, "/archive")}>{t.archive.toLowerCase()}</Link>
+      <Link href={href(lang, "/about")}>{t.about.toLowerCase()}</Link>
+      <Link href={href(lang, "/kontakt")}>{t.contact.toLowerCase()}</Link>
+    </>
+  );
 
   return (
     <div className="topbar">
@@ -32,13 +40,7 @@ export default async function TopBar({
       </Link>
       <div className="topbar-mid">{middle}</div>
       <nav className="topbar-r">
-        {!close && (
-          <>
-            <Link href={href(lang, "/archive")}>{t.archive.toLowerCase()}</Link>
-            <Link href={href(lang, "/about")}>{t.about.toLowerCase()}</Link>
-            <Link href={href(lang, "/kontakt")}>{t.contact.toLowerCase()}</Link>
-          </>
-        )}
+        {!close && <span className="topbar-pages">{pages}</span>}
         {other && (
           <span className="topbar-lang">
             {lang === "sl" ? (
@@ -64,6 +66,11 @@ export default async function TopBar({
           </Link>
         )}
       </nav>
+      {!close && (
+        <nav className="topbar-sub">
+          {pages}
+        </nav>
+      )}
     </div>
   );
 }
