@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import ProjectCollage, { type Slide } from "@/components/ProjectCollage";
 import EssayFigures from "@/components/EssayFigures";
 import ProjectSlider from "@/components/ProjectSlider";
+import ProjectStage from "@/components/ProjectStage";
+import TopBar from "@/components/TopBar";
 import { getProjectBySlug, getNextProject } from "@/lib/projects-data";
 import { href, kind, localize, T, type Lang } from "@/lib/i18n";
 import type { Media } from "@/payload-types";
@@ -114,16 +116,77 @@ export default async function ProjectView({ slug, lang }: { slug: string; lang: 
     { label: t.role, value: project.vloga },
   ].filter((fact) => fact.value);
 
+  const other = lang === "sl" ? `/en/projects/${slug}` : `/projects/${slug}`;
+  const kindLabel = kind(lang, project.category);
+  const quote = project.quote?.trim();
+
   return (
-    <div className="sheet" lang={lang}>
+    <div className={isEssay ? "sheet" : "sheet has-topbar"} lang={lang}>
+      {/* Desktop: the quiet bar with the project's name in the middle, the
+          pictures as a strip, the writing below. The phone keeps the ruled
+          masthead, its own slider and the column under it. */}
+      {!isEssay && (
+        <TopBar
+          lang={lang}
+          other={other}
+          close={href(lang, "/")}
+          middle={
+            <>
+              <b className="topbar-title">{project.title}</b> <span className="topbar-kind">/{kindLabel.toLowerCase()}</span>
+            </>
+          }
+        />
+      )}
+      {!isEssay && <ProjectStage slides={slides} title={project.title} lang={lang} />}
+      {!isEssay && (
+        <section id="opis" className="ps-info">
+          <div className="ps-card">
+            <div className="ps-ttl">
+              <h2>
+                {project.title}
+                {project.subtitle && <span className="ps-sub"> — {project.subtitle}</span>}
+              </h2>
+              <span className="ps-sub">
+                {kindLabel}, {project.year}
+              </span>
+            </div>
+            <p className="ps-q">{quote ? `\u00bb${quote}\u00ab` : ""}</p>
+            <div className="ps-txt">
+              {project.intro && <p className="ps-lead">{project.intro}</p>}
+              {project.concept && (
+                <div className="concept">
+                  <RichText data={project.concept} />
+                </div>
+              )}
+              {document?.url && (
+                <a href={document.url} className="project-download" target="_blank" rel="noopener noreferrer">
+                  <span>{project.documentLabel?.trim() || t.wholeDocument}</span>
+                  <span className="project-download-meta">
+                    PDF{document.filesize ? `, ${fileSize(document.filesize, lang)}` : ""} ↓
+                  </span>
+                </a>
+              )}
+            </div>
+            <dl className="ps-facts">
+              {[{ label: t.kindOfWork, value: kindLabel }, ...facts].map((fact) => (
+                <div key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
+
       <Header
         title={project.title}
         lang={lang}
-        other={lang === "sl" ? `/en/projects/${slug}` : `/projects/${slug}`}
+        other={other}
       />
 
       {/* On a phone the pictures come first, one at a time, and the writing follows. */}
-      {!isEssay && <ProjectSlider slides={slides} title={project.title} kindLabel={kind(lang, project.category)} lang={lang} />}
+      {!isEssay && <ProjectSlider slides={slides} title={project.title} kindLabel={kindLabel} lang={lang} />}
 
       <div className={isEssay ? "ruled project-grid essay-grid" : "ruled project-grid"}>
         <aside className="cell project-side">

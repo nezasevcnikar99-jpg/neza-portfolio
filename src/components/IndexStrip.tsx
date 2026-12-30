@@ -30,7 +30,7 @@ const groupOf = (category?: string | null) =>
  * and in black and white either side of it, so there is always somewhere to
  * go. Under it the name, the kind and the year; under the strip the filters
  * and a line that shows how far along you are. The desktop has its columns
- * (IndexColumns); each is hidden where the other is shown.
+ * (IndexBoard); each is hidden where the other is shown.
  */
 export default function IndexStrip({ projects, lang = "sl" }: { projects: Project[]; lang?: Lang }) {
   // Newest year first; within a year the admin's order, as everywhere else.

@@ -1,0 +1,189 @@
+/**
+ * One strip that travels sideways, shared by the index's strip and a project's
+ * pictures on a desktop. The piece in the middle stands at full size and in
+ * colour; the others shrink and turn grey with their distance from it, so the
+ * move between two pieces is one continuous change rather than a jump.
+ *
+ * Every frame touches only transform and opacity, which the browser hands to
+ * the graphics card, so the motion stays smooth. Colour is not a filter that
+ * changes: each piece has a grey picture under a colour one, and the colour
+ * one fades.
+ */
+export type Strip = {
+  go: (i: number) => void;
+  step: (d: number) => void;
+  layout: () => void;
+  setItems: (items: HTMLElement[]) => void;
+  readonly current: number;
+  destroy: () => void;
+};
+
+type Options = {
+  /** How large a piece beside the middle stands, as a share of the middle one. */
+  small: number;
+  /** Gap between pieces, as a share of the middle one. */
+  gap: number;
+  /** Fade the pieces beside the middle as well as shrinking them. */
+  fade?: boolean;
+  onChange: (i: number) => void;
+};
+
+const DURATION = 720;
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+export function createStrip(initial: HTMLElement[], o: Options): Strip {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let items = initial;
+  let colours = items.map((el) => el.querySelector<HTMLElement>(".is-col"));
+  let pos = 0;
+  let from = 0;
+  let target = 0;
+  let t0 = 0;
+  let raf = 0;
+
+  const layout = () => {
+    const big = items[0]?.offsetWidth ?? 0;
+    const small = big * o.small;
+    const gap = big * o.gap;
+    items.forEach((el, i) => {
+      const d = i - pos;
+      const a = Math.abs(d);
+      const t = Math.min(1, a);
+      const scale = 1 - (1 - o.small) * t;
+      const x = Math.sign(d) * (t * (big / 2 + gap + small / 2) + Math.max(0, a - 1) * (small + gap));
+      el.style.transform = `translate3d(${x}px,0,0) scale(${scale})`;
+      el.style.opacity = o.fade ? String(1 - Math.min(0.55, t * 0.55)) : "";
+      el.style.visibility = a > 6 ? "hidden" : "";
+      el.classList.toggle("is-current", a < 0.5);
+      const c = colours[i];
+      if (c) c.style.opacity = String(1 - t);
+    });
+  };
+
+  const tick = (now: number) => {
+    const k = reduced ? 1 : Math.min(1, (now - t0) / DURATION);
+    pos = from + (target - from) * ease(k);
+    layout();
+    if (k < 1) raf = requestAnimationFrame(tick);
+    else {
+      pos = target;
+      raf = 0;
+    }
+  };
+
+  const go = (i: number) => {
+    const n = Math.max(0, Math.min(items.length - 1, Math.round(i)));
+    if (n === target && pos === n) return;
+    const changed = n !== target;
+    from = pos;
+    target = n;
+    t0 = performance.now();
+    if (!raf) raf = requestAnimationFrame(tick);
+    if (changed) o.onChange(n);
+  };
+
+  const setItems = (next: HTMLElement[]) => {
+    items.forEach((el) => {
+      el.style.transform = "";
+      el.style.opacity = "";
+      el.style.visibility = "";
+      el.classList.remove("is-current");
+    });
+    items = next;
+    colours = items.map((el) => el.querySelector<HTMLElement>(".is-col"));
+    pos = from = target = 0;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    layout();
+    o.onChange(0);
+  };
+
+  layout();
+  o.onChange(0);
+
+  return {
+    go,
+    step: (d) => go(target + d),
+    layout,
+    setItems,
+    get current() {
+      return target;
+    },
+    destroy: () => raf && cancelAnimationFrame(raf),
+  };
+}
+
+/**
+ * Sideways input for a strip: a sideways swipe on a trackpad, a drag with the
+ * mouse or a finger, and the arrow keys. A vertical wheel moves it only where
+ * `vertical` allows, so on a project the page still scrolls down to the text.
+ */
+export function stripInput(
+  area: HTMLElement,
+  strip: () => Strip | null,
+  { vertical, active }: { vertical: () => boolean; active: () => boolean }
+) {
+  let acc = 0;
+  let lock = 0;
+  const onWheel = (e: WheelEvent) => {
+    const s = strip();
+    if (!s || !active()) return;
+    const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (!side && !vertical()) return;
+    e.preventDefault();
+    acc += side ? e.deltaX : e.deltaY;
+    if (performance.now() < lock) return;
+    if (Math.abs(acc) > 30) {
+      s.step(Math.sign(acc));
+      acc = 0;
+      lock = performance.now() + 380;
+    }
+  };
+  let startX: number | null = null;
+  let moved = false;
+  const onDown = (e: PointerEvent) => {
+    startX = e.clientX;
+    moved = false;
+  };
+  const onUp = (e: PointerEvent) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    const s = strip();
+    if (s && Math.abs(dx) > 60) {
+      moved = true;
+      s.step(-Math.sign(dx));
+    }
+  };
+  // A drag that moved the strip is not also a click on what it ended over.
+  const onClick = (e: MouseEvent) => {
+    if (moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      moved = false;
+    }
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const s = strip();
+    if (!s || !active()) return;
+    if (e.target instanceof HTMLElement && e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowRight") s.step(1);
+    if (e.key === "ArrowLeft") s.step(-1);
+  };
+  const noDrag = (e: DragEvent) => e.preventDefault();
+
+  area.addEventListener("wheel", onWheel, { passive: false });
+  area.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointerup", onUp);
+  area.addEventListener("click", onClick, true);
+  area.addEventListener("dragstart", noDrag);
+  window.addEventListener("keydown", onKey);
+  return () => {
+    area.removeEventListener("wheel", onWheel);
+    area.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("pointerup", onUp);
+    area.removeEventListener("click", onClick, true);
+    area.removeEventListener("dragstart", noDrag);
+    window.removeEventListener("keydown", onKey);
+  };
+}

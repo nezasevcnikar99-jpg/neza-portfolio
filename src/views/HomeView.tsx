@@ -1,7 +1,8 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import IndexStrip from "@/components/IndexStrip";
-import IndexColumns from "@/components/IndexColumns";
+import IndexBoard from "@/components/IndexBoard";
+import TopBar from "@/components/TopBar";
 import Landing from "@/components/Landing";
 import LandingPass from "@/components/LandingPass";
 import { getAllProjects } from "@/lib/projects-data";
@@ -37,9 +38,14 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         light={home.landingLight === true}
       />
 
-      <div className="sheet after-landing" lang={lang}>
+      <div className="sheet after-landing has-topbar" lang={lang}>
+        <TopBar
+          lang={lang}
+          other={counterpart(lang, href(lang, "/"))}
+          middle={<span className="topbar-where">/{lang === "en" ? "all" : "vse"}</span>}
+        />
         <Header title={T[lang].projects} lang={lang} other={counterpart(lang, href(lang, "/"))} />
-        <IndexColumns projects={projects} lang={lang} />
+        <IndexBoard projects={projects} lang={lang} />
         <IndexStrip projects={projects} lang={lang} />
         <Footer />
       </div>

@@ -1750,184 +1750,10 @@ html.landing-passed section.landing {
   }
 }
 
-/* --- Index: four free columns (desktop) ----------------------------------- */
-
-/* Under the masthead's four cells, each column lined up with the cell above:
-   the pictures sit where the cell's text does, at their own proportions, with
-   only white around them. The phone keeps its stack (.index-grid). */
-.index-cols {
-  --cols: 4;
-  --module: calc(100cqw / var(--cols));
-  --inset: calc(var(--module) * 0.11);
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  align-items: start;
-  padding: calc(var(--inset) * 1.4) 0 calc(var(--inset) * 3);
-  border-top: 1px solid var(--rule);
-}
-
-.index-grid {
-  display: none;
-}
-
-@media (max-width: 900px) {
-  .index-cols {
-    display: none;
-  }
-  .index-grid {
-    display: grid;
-  }
-}
-
-.col {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--inset) * 2.6);
-  padding: 0 var(--inset);
-}
-
-/* To compare: the masthead's rules carried down between the columns. */
-.with-rules .index-cols {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-.with-rules .col {
-  padding-top: calc(var(--inset) * 1.4);
-  padding-bottom: calc(var(--inset) * 3);
-  border-left: 1px solid var(--rule);
-  align-self: stretch;
-}
-.with-rules .col:last-child {
-  border-right: 1px solid var(--rule);
-}
-
-.col-item {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.col-frame {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  background: var(--fill);
-}
-
-.col-photo {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* The second picture comes up over the first, in the same frame. */
-.col-alt {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-}
-
-.col-alt.is-whole {
-  box-sizing: border-box;
-  object-fit: contain;
-  padding: 4%;
-  background: var(--sheet);
-}
-
-.col-item:hover .col-alt,
-.col-item:focus-visible .col-alt {
-  opacity: 1;
-}
-
-/* A written piece: a square of the frame's fill with its line, which turns
-   to the essays' sky under the pointer. */
-.col-type {
-  display: flex;
-  align-items: flex-end;
-  aspect-ratio: 1;
-  padding: clamp(14px, 1.6cqw, 26px);
-  transition: background-color 0.35s ease;
-}
-
-.col-type-text {
-  font-weight: 300;
-  font-size: clamp(14px, 1.2cqw, 22px);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  max-width: 22ch;
-  text-wrap: balance;
-}
-
-.col-item.is-text:hover .col-type,
-.col-item.is-text:focus-visible .col-type {
-  background: var(--sky);
-}
-
-/* The label at the pointer: name, then kind and year, then the line. */
-.col-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  max-width: 300px;
-  padding: 10px 12px 11px;
-  background: var(--sheet);
-  color: var(--ink);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-
-.col-cursor.is-on {
-  opacity: 1;
-}
-
-.col-cursor-title {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-}
-
-.col-cursor-meta {
-  font-size: 11px;
-  color: var(--faint);
-}
-
-.col-cursor-quote {
-  margin-top: 6px;
-  font-weight: 300;
-  font-size: 15px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-/* Rising into place, one column a moment after the other. */
-.index-cols.reveal .col-item {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: calc(var(--c) * 90ms);
-}
-
-.index-cols.reveal .col-item.is-in {
-  opacity: 1;
-  transform: none;
-}
-
 /* --- Phone: the strip that travels sideways -------------------------------- */
 
 /* The index's strip and a project's pictures, both swiped sideways. Only on a
-   phone; the desktop has its columns and its collage. */
+   phone; the desktop has its grid and strip (IndexBoard, ProjectStage). */
 .strip-wrap,
 .project-quote-m {
   display: none;
@@ -2194,5 +2020,853 @@ html.landing-passed section.landing {
     letter-spacing: -0.015em;
     text-align: center;
     text-wrap: balance;
+  }
+}
+
+/* --- Desktop: the quiet bar, the index board, a project's strip ---------------- */
+
+/* Shown above 900px; the phone keeps the ruled masthead, its strip and its
+   slider. On these pages the ruled masthead steps aside on a desktop. */
+.topbar,
+.bd,
+.ps,
+.ps-info {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .has-topbar > .head {
+    display: none;
+  }
+  .has-topbar > .project-grid:not(.essay-grid) {
+    display: none;
+  }
+  .topbar {
+    display: grid;
+  }
+  .bd,
+  .ps-info {
+    display: block;
+  }
+  .ps {
+    display: block;
+  }
+  /* In the strip the page is the strip; the footer waits for the grid. */
+  .has-topbar:has(.bd[data-view="strip"]) > footer {
+    display: none;
+  }
+}
+
+/* The bar: name, where you are, the pages. Stays at the top. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 24px;
+  height: 58px;
+  padding: 20px var(--page-pad) 0;
+  background: linear-gradient(var(--sheet) 75%, rgba(255, 255, 255, 0));
+  font-size: 13px;
+}
+
+.topbar a {
+  text-decoration: none;
+}
+
+.topbar-name {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  justify-self: start;
+}
+
+.topbar-mid {
+  color: var(--faint);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.topbar-title {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.topbar-r {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+  align-items: baseline;
+  color: var(--muted);
+}
+
+.topbar-r a {
+  transition: color 0.2s ease;
+}
+
+.topbar-r a:hover {
+  color: var(--ink);
+}
+
+.topbar-lang {
+  color: var(--faint);
+}
+
+.topbar-lang b {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.topbar-x {
+  font-size: 22px;
+  line-height: 0.7;
+  color: var(--ink);
+}
+
+/* The board's foot: the view switch, the line, the filters. Rides at the
+   bottom of the window while the board is on it. */
+.bd-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+  padding: 0 var(--page-pad);
+  background: linear-gradient(rgba(255, 255, 255, 0), var(--sheet) 45%);
+  font-size: 13px;
+}
+
+.bd-views {
+  display: flex;
+  gap: 8px;
+}
+
+.bd-views button,
+.bd-filters button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.bd-views button {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: #c4c4c4;
+  transition: color 0.2s ease;
+}
+
+.bd-views button.is-on,
+.bd-views button:hover {
+  color: var(--ink);
+}
+
+.bd-views svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bd-line,
+.ps-line {
+  position: relative;
+  width: 180px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.bd-line i,
+.ps-line i {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 3px;
+  background: var(--ink);
+  transition: left 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.5s ease;
+}
+
+.bd[data-view="grid"] .bd-line {
+  visibility: hidden;
+}
+
+.bd-filters {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+}
+
+.bd-filters button {
+  color: var(--faint);
+  transition: color 0.2s ease;
+}
+
+.bd-filters button::before {
+  content: "/";
+}
+
+.bd-filters button:hover,
+.bd-filters button.is-on {
+  color: var(--ink);
+}
+
+.bd-filters button.is-on {
+  font-weight: 500;
+}
+
+/* The grid: square cells, five across on a wide screen, four, then three
+   (the whole-pixel size is set by BoardMotion). Every cell draws its four
+   rules on the shared boundaries, so neighbours draw the same pixel, and each
+   rule stops short of the cross at the corner. */
+.bd[data-view="strip"] .bd-gridwrap,
+.bd[data-view="grid"] .bd-stage {
+  display: none;
+}
+
+.bd-gridwrap {
+  container-type: inline-size;
+  padding: 18px 8px 40px;
+}
+
+.bd-grid {
+  --n: 5;
+  --m: calc(100cqw / var(--n));
+  --arm: 5px;
+  --gap: 6px;
+  display: grid;
+  margin: 0 auto;
+  grid-template-columns: repeat(var(--n), var(--m));
+  grid-auto-rows: var(--m);
+  grid-auto-flow: row dense;
+}
+
+@container (max-width: 1240px) {
+  .bd-grid {
+    --n: 4;
+  }
+}
+
+@container (max-width: 1140px) {
+  .bd-grid {
+    --n: 3;
+  }
+}
+
+@container (max-width: 744px) {
+  .bd-grid {
+    --n: 2;
+  }
+}
+
+.bd-cell {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  /* The picture's margin to the rules: the same on every side, in a single
+     cell and a double one; a little more below, for the name. */
+  --in: calc(var(--m) * 0.18);
+}
+
+.bd-cell.is-wide {
+  grid-column: span 2;
+}
+
+.bd-cell[hidden] {
+  display: none;
+}
+
+.bd-cell:hover {
+  z-index: 3;
+}
+
+.bd-e {
+  position: absolute;
+  background: #dedede;
+  pointer-events: none;
+}
+
+.bd-e.is-t,
+.bd-e.is-b {
+  left: calc(var(--arm) + var(--gap));
+  width: calc(100% - 2 * (var(--arm) + var(--gap)));
+  height: 1px;
+  transform-origin: left;
+}
+
+.bd-e.is-t {
+  top: 0;
+}
+
+.bd-e.is-b {
+  top: 100%;
+}
+
+.bd-e.is-l,
+.bd-e.is-r {
+  top: calc(var(--arm) + var(--gap));
+  height: calc(100% - 2 * (var(--arm) + var(--gap)));
+  width: 1px;
+  transform-origin: top;
+}
+
+.bd-e.is-l {
+  left: 0;
+}
+
+.bd-e.is-r {
+  left: 100%;
+}
+
+.bd-k {
+  position: absolute;
+  z-index: 2;
+  width: calc(2 * var(--arm) + 1px);
+  height: calc(2 * var(--arm) + 1px);
+  margin: calc(-1 * var(--arm)) 0 0 calc(-1 * var(--arm));
+  color: #bdbdbd;
+  transition: color 0.2s ease;
+  pointer-events: none;
+}
+
+.bd-k::before,
+.bd-k::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.bd-k::before {
+  left: var(--arm);
+  top: 0;
+  width: 1px;
+  height: 100%;
+}
+
+.bd-k::after {
+  top: var(--arm);
+  left: 0;
+  height: 1px;
+  width: 100%;
+}
+
+.bd-k.is-a {
+  left: 0;
+  top: 0;
+}
+
+.bd-k.is-b {
+  left: 100%;
+  top: 0;
+}
+
+.bd-k.is-c {
+  left: 0;
+  top: 100%;
+}
+
+.bd-k.is-d {
+  left: 100%;
+  top: 100%;
+}
+
+.bd-cell:hover .bd-k,
+.bd-cell:focus-visible .bd-k {
+  color: var(--ink);
+}
+
+.bd-pic {
+  position: absolute;
+  inset: calc(var(--in) - var(--m) * 0.05) var(--in) calc(var(--in) + var(--m) * 0.05);
+  transform: translateZ(0);
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.bd-cell:hover .bd-pic,
+.bd-cell:focus-visible .bd-pic {
+  transform: scale(1.05);
+}
+
+.bd-pic img,
+.bd-it img,
+.ps-it img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bd-pic img.is-whole,
+.bd-it img.is-whole {
+  object-fit: contain;
+}
+
+.bd-pic img.is-bw,
+.bd-it img.is-bw,
+.ps-it img.is-bw {
+  filter: grayscale(1);
+}
+
+.bd-pic img.is-col {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.bd-cell:hover .bd-pic img.is-col,
+.bd-cell:focus-visible .bd-pic img.is-col {
+  opacity: 1;
+}
+
+/* A written piece: its line on the frame's fill, sky blue when it is chosen. */
+.bd-tx {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 9%;
+  background: var(--fill);
+  font-size: clamp(12px, 1.05vw, 16px);
+  font-weight: 300;
+  line-height: 1.3;
+  text-wrap: balance;
+  transition: background-color 0.45s ease;
+}
+
+.bd-cell:hover .bd-tx,
+.bd-cell:focus-visible .bd-tx,
+.bd-it.is-current .bd-tx {
+  background: var(--sky);
+}
+
+/* The name, on one line just under the picture. */
+.bd-cap {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--in) - var(--m) * 0.05 + 22px);
+  max-width: calc(var(--m) - 24px);
+  width: max-content;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  line-height: 1.35;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.bd-cell.is-wide .bd-cap {
+  max-width: calc(2 * var(--m) - 24px);
+}
+
+.bd-cap > span {
+  flex: none;
+}
+
+.bd-cap .bd-t {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.bd-g {
+  color: var(--faint);
+}
+
+.bd-cell:hover .bd-cap,
+.bd-cell:focus-visible .bd-cap {
+  opacity: 1;
+}
+
+/* Drawing in: the rules, then the crosses, then the pictures, cell by cell. */
+.bd.is-live .bd-grid.is-waiting .bd-e,
+.bd.is-live .bd-grid.is-waiting .bd-k,
+.bd.is-live .bd-grid.is-waiting .bd-pic {
+  opacity: 0;
+}
+
+.bd-grid.is-drawing .bd-e.is-t,
+.bd-grid.is-drawing .bd-e.is-b {
+  animation: bd-rule-x 0.32s ease-out calc(var(--o) * 60ms) both;
+}
+
+.bd-grid.is-drawing .bd-e.is-l,
+.bd-grid.is-drawing .bd-e.is-r {
+  animation: bd-rule-y 0.32s ease-out calc(var(--o) * 60ms) both;
+}
+
+.bd-grid.is-drawing .bd-k {
+  animation: bd-fade 0.25s ease-out calc(var(--o) * 60ms + 0.15s) both;
+}
+
+.bd-grid.is-drawing .bd-pic {
+  animation: bd-settle 0.52s cubic-bezier(0.22, 0.78, 0.24, 1) calc(var(--o) * 60ms + 0.35s) both;
+}
+
+@keyframes bd-rule-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes bd-rule-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes bd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bd-settle {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* The strip: the chosen piece a third of the width, the others small and grey. */
+.bd-stage {
+  --c: min(34vw, 54svh);
+  position: relative;
+  height: calc(100svh - 58px - 64px);
+  min-height: 420px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.bd-it {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: var(--c);
+  height: var(--c);
+  margin: calc(var(--c) / -2) 0 0 calc(var(--c) / -2);
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.bd-it[hidden] {
+  display: none;
+}
+
+.bd-it .bd-tx {
+  font-size: clamp(15px, 1.5vw, 22px);
+}
+
+.bd-marks {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: calc(var(--c) + 46px);
+  height: calc(var(--c) + 46px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.bd-marks i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+}
+
+.bd-marks i::before,
+.bd-marks i::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+
+.bd-marks i::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+.bd-marks i::after {
+  left: 0;
+  top: 5px;
+  width: 11px;
+  height: 1px;
+}
+
+.bd-marks i:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+
+.bd-marks i:nth-child(2) {
+  right: 0;
+  top: 0;
+}
+
+.bd-marks i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+}
+
+.bd-marks i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+}
+
+.bd-scap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(47% + var(--c) / 2 + 36px);
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  white-space: nowrap;
+  font-size: 13px;
+  transition: opacity 0.2s ease;
+}
+
+.bd-scap.is-fading {
+  opacity: 0;
+}
+
+.bd-scap .bd-t {
+  font-weight: 500;
+}
+
+/* A project's strip: the picture whole on white, large in the middle. */
+.ps {
+  --pw: min(56vw, 980px);
+  --ph: min(60svh, 700px);
+  position: relative;
+  height: calc(100svh - 58px);
+  min-height: 520px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ps-it {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: var(--pw);
+  height: var(--ph);
+  margin: calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.ps-it img {
+  object-fit: contain;
+}
+
+/* Without the script only the first picture shows, whole. */
+.ps:not(.is-live) .ps-it:not(:first-of-type) {
+  display: none;
+}
+
+.ps-hot {
+  position: absolute;
+  inset: 0 0 110px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.ps-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ps-cursor.is-on {
+  opacity: 1;
+}
+
+.ps-under {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(45% + var(--ph) / 2 + 18px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.ps-cap {
+  min-height: 1.4em;
+  color: var(--faint);
+}
+
+.ps-down {
+  pointer-events: auto;
+  display: inline-flex;
+  gap: 8px;
+  color: var(--faint);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.ps-down:hover {
+  color: var(--ink);
+}
+
+.ps-down b {
+  font-weight: 400;
+  display: inline-block;
+  animation: ps-nudge 2.2s ease-in-out infinite;
+}
+
+@keyframes ps-nudge {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(3px);
+  }
+}
+
+.ps-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+  padding: 0 var(--page-pad);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-count {
+  justify-self: end;
+}
+
+/* The writing under the pictures: no ground, one rule over it. */
+.ps-info {
+  padding: 40px var(--page-pad) 110px;
+  scroll-margin-top: 58px;
+}
+
+.ps-card {
+  max-width: 1000px;
+  margin: 0 auto;
+  border-top: 1px solid var(--rule);
+  padding-top: 40px;
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 40px 64px;
+}
+
+.ps-ttl {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+}
+
+.ps-ttl h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ps-sub {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.ps-q {
+  margin: 0;
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.ps-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 58ch;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ps-lead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ps-facts {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 24px;
+  font-size: 13px;
+}
+
+.ps-facts dt {
+  color: var(--faint);
+  margin-bottom: 4px;
+}
+
+.ps-facts dd {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-pic,
+  .bd-pic img.is-col,
+  .bd-line i,
+  .ps-line i {
+    transition: none;
+  }
+  .ps-down b {
+    animation: none;
+  }
+}
+
+@media (hover: none) {
+  .bd-pic img.is-col {
+    opacity: 1;
+  }
+  .bd-cap {
+    opacity: 1;
   }
 }

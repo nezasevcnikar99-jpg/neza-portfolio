@@ -1,0 +1,97 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { createStrip, stripInput, type Strip } from "@/lib/strip-engine";
+
+/**
+ * Runs a project's strip of pictures (ProjectStage): the strip itself, the
+ * caption, count and line that follow it, the label at the pointer saying
+ * which way a click goes, and the smooth way down to the writing.
+ */
+export default function StageMotion() {
+  const anchor = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const stage = anchor.current?.parentElement;
+    if (!stage) return;
+    const items = Array.from(stage.querySelectorAll<HTMLElement>(".ps-it"));
+    if (items.length === 0) return;
+    const caption = stage.querySelector<HTMLElement>(".ps-cap");
+    const count = stage.querySelector<HTMLElement>(".ps-count");
+    const line = stage.querySelector<HTMLElement>(".ps-line i");
+    const cursor = stage.querySelector<HTMLElement>(".ps-cursor");
+    const zones = Array.from(stage.querySelectorAll<HTMLElement>(".ps-hot span"));
+    const down = stage.querySelector<HTMLAnchorElement>(".ps-down");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const n = items.length;
+
+    const onChange = (i: number) => {
+      if (caption) caption.textContent = items[i]?.dataset.cap ?? "";
+      if (count) count.textContent = `${pad(i + 1)} / ${pad(n)}`;
+      if (line) {
+        line.style.width = `${100 / n}%`;
+        line.style.left = `${(i * 100) / n}%`;
+      }
+    };
+    const strip: Strip = createStrip(items, { small: 0.3, gap: 0.05, fade: true, onChange });
+
+    // While the pictures fill the screen; once scrolled to the text, the keys
+    // and wheel belong to the page again.
+    const onScreen = () => {
+      const r = stage.getBoundingClientRect();
+      return r.top > -r.height * 0.4 && r.bottom > window.innerHeight * 0.5;
+    };
+    const stopInput = stripInput(stage, () => strip, { vertical: () => false, active: onScreen });
+
+    const label = (zone: HTMLElement) => {
+      const next = strip.current + Number(zone.dataset.d);
+      return next < 0 || next >= n ? "" : (zone.dataset.label ?? "");
+    };
+    const onMove = (e: MouseEvent) => {
+      if (!cursor) return;
+      const zone = e.currentTarget as HTMLElement;
+      cursor.textContent = label(zone);
+      cursor.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
+      cursor.classList.toggle("is-on", cursor.textContent !== "");
+      zone.style.cursor = cursor.textContent ? "none" : "default";
+    };
+    const onLeave = () => cursor?.classList.remove("is-on");
+    const onZoneClick = (e: MouseEvent) => {
+      const zone = e.currentTarget as HTMLElement;
+      strip.step(Number(zone.dataset.d));
+      onMove(e);
+    };
+    const onDown = (e: MouseEvent) => {
+      const target = document.getElementById("opis");
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    };
+
+    zones.forEach((z) => {
+      z.addEventListener("mousemove", onMove);
+      z.addEventListener("mouseleave", onLeave);
+      z.addEventListener("click", onZoneClick);
+    });
+    down?.addEventListener("click", onDown);
+    const onResize = () => strip.layout();
+    window.addEventListener("resize", onResize);
+    stage.classList.add("is-live");
+
+    return () => {
+      stage.classList.remove("is-live");
+      stopInput();
+      strip.destroy();
+      zones.forEach((z) => {
+        z.removeEventListener("mousemove", onMove);
+        z.removeEventListener("mouseleave", onLeave);
+        z.removeEventListener("click", onZoneClick);
+      });
+      down?.removeEventListener("click", onDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  return <span ref={anchor} hidden />;
+}
