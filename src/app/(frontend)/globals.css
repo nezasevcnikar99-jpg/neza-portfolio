@@ -2796,9 +2796,11 @@ html.landing-passed section.landing {
   transform: translateX(-50%);
   z-index: 3;
   pointer-events: auto;
-  font-size: 13px;
+  /* Smaller and spaced, so it reads as a way on, not as a caption. */
+  font-size: 11px;
+  letter-spacing: 0.04em;
   display: inline-flex;
-  gap: 8px;
+  gap: 6px;
   color: var(--faint);
   text-decoration: none;
   transition: color 0.2s ease;
