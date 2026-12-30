@@ -2416,14 +2416,15 @@ html.landing-passed section.landing {
   filter: grayscale(1);
 }
 
+/* In the grid every picture is in colour. Pointing at one turns all the
+   others to black and white, so the chosen one stands out. */
 .bd-pic img.is-col {
-  opacity: 0;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.4s ease;
 }
 
-.bd-cell:hover .bd-pic img.is-col,
-.bd-cell:focus-visible .bd-pic img.is-col {
-  opacity: 1;
+.bd-grid:has(.bd-cell:hover) .bd-cell:not(:hover) .bd-pic img.is-col,
+.bd-grid:has(.bd-cell:focus-visible) .bd-cell:not(:focus-visible) .bd-pic img.is-col {
+  opacity: 0;
 }
 
 /* A written piece: its line on the frame's fill, sky blue when it is chosen. */
@@ -2887,9 +2888,6 @@ html.landing-passed section.landing {
 }
 
 @media (hover: none) {
-  .bd-pic img.is-col {
-    opacity: 1;
-  }
   .bd-cap {
     opacity: 1;
   }
