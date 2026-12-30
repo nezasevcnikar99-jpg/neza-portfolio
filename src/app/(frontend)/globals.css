@@ -2618,8 +2618,6 @@ html.landing-passed section.landing {
   display: block;
   color: inherit;
   text-decoration: none;
-  will-change: transform;
-  backface-visibility: hidden;
 }
 
 .bd-it[hidden] {
@@ -2727,8 +2725,6 @@ html.landing-passed section.landing {
   width: var(--pw);
   height: var(--ph);
   margin: calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2);
-  will-change: transform;
-  backface-visibility: hidden;
 }
 
 .ps-it img {
