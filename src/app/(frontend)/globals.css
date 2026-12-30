@@ -13,6 +13,8 @@
   /* The hover over a picture: the picture gives way to the page itself. */
   --hover: var(--sheet);
   --page-pad: clamp(16px, 2.2vw, 40px);
+  /* The desktop's quiet bar at the top, with room above and below its line. */
+  --bar: 96px;
 }
 
 @theme inline {
@@ -2065,9 +2067,9 @@ html.landing-passed section.landing {
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
   gap: 24px;
-  height: 58px;
-  padding: 20px var(--page-pad) 0;
-  background: linear-gradient(var(--sheet) 75%, rgba(255, 255, 255, 0));
+  height: var(--bar);
+  padding: 32px var(--page-pad) 0;
+  background: linear-gradient(var(--sheet) 80%, rgba(255, 255, 255, 0));
   font-size: 13px;
 }
 
@@ -2230,7 +2232,7 @@ html.landing-passed section.landing {
 
 .bd-gridwrap {
   container-type: inline-size;
-  padding: 18px 8px 40px;
+  padding: 8px 8px 40px;
 }
 
 .bd-grid {
@@ -2541,7 +2543,7 @@ html.landing-passed section.landing {
 .bd-stage {
   --c: min(34vw, 54svh);
   position: relative;
-  height: calc(100svh - 58px - 64px);
+  height: calc(100svh - var(--bar) - 64px);
   min-height: 420px;
   overflow: hidden;
   user-select: none;
@@ -2653,7 +2655,7 @@ html.landing-passed section.landing {
   --pw: min(56vw, 980px);
   --ph: min(60svh, 700px);
   position: relative;
-  height: calc(100svh - 58px);
+  height: calc(100svh - var(--bar));
   min-height: 520px;
   overflow: hidden;
   user-select: none;
@@ -2774,7 +2776,7 @@ html.landing-passed section.landing {
 /* The writing under the pictures: no ground, one rule over it. */
 .ps-info {
   padding: 40px var(--page-pad) 110px;
-  scroll-margin-top: 58px;
+  scroll-margin-top: var(--bar);
 }
 
 .ps-card {
