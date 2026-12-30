@@ -2850,6 +2850,28 @@ html.landing-passed section.landing {
   margin: 0;
 }
 
+/* Under the writing: back to all and on to the next, as two quiet links on
+   the card's edges, without the ruled band. */
+@media (min-width: 901px) {
+  .has-topbar > .project-nav {
+    display: flex;
+    justify-content: space-between;
+    max-width: 1000px;
+    margin: -50px auto 0;
+    padding: 0 var(--page-pad) 72px;
+    border: 0;
+    box-sizing: content-box;
+  }
+  .has-topbar > .project-nav > .cell {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+  .has-topbar > .project-nav > .cell:empty {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bd-pic,
   .bd-pic img.is-col,
