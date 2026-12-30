@@ -123,20 +123,40 @@ export function stripInput(
   strip: () => Strip | null,
   { vertical, active }: { vertical: () => boolean; active: () => boolean }
 ) {
+  // One swipe, one picture. A trackpad or a free-spinning wheel keeps sending
+  // events long after the hand has stopped (momentum), so after a step the
+  // strip waits until the events have been quiet for a moment before it
+  // listens again — a time limit alone let the tail of a swipe move it twice.
   let acc = 0;
-  let lock = 0;
+  let held = false;
+  let since = 0;
+  let quiet = 0;
+  const release = () => {
+    held = false;
+    acc = 0;
+  };
   const onWheel = (e: WheelEvent) => {
     const s = strip();
     if (!s || !active()) return;
     const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     if (!side && !vertical()) return;
     e.preventDefault();
+    if (held) {
+      window.clearTimeout(quiet);
+      // Never held for ever: a long steady scroll still moves on, gently.
+      if (performance.now() - since > 1500) release();
+      else {
+        quiet = window.setTimeout(release, 220);
+        return;
+      }
+    }
     acc += side ? e.deltaX : e.deltaY;
-    if (performance.now() < lock) return;
-    if (Math.abs(acc) > 30) {
+    if (Math.abs(acc) > 40) {
       s.step(Math.sign(acc));
       acc = 0;
-      lock = performance.now() + 380;
+      held = true;
+      since = performance.now();
+      quiet = window.setTimeout(release, 220);
     }
   };
   let startX: number | null = null;
