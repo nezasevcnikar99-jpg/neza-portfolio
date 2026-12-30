@@ -121,22 +121,21 @@ export default async function ProjectView({ slug, lang }: { slug: string; lang: 
   const quote = project.quote?.trim();
 
   return (
-    <div className={isEssay ? "sheet" : "sheet has-topbar"} lang={lang}>
-      {/* Desktop: the quiet bar with the project's name in the middle, the
-          pictures as a strip, the writing below. The phone keeps the ruled
-          masthead, its own slider and the column under it. */}
-      {!isEssay && (
-        <TopBar
-          lang={lang}
-          other={other}
-          close={href(lang, "/")}
-          middle={
-            <>
-              <b className="topbar-title">{project.title}</b> <span className="topbar-kind">/{kindLabel.toLowerCase()}</span>
-            </>
-          }
-        />
-      )}
+    <div className={isEssay ? "sheet has-topbar is-essay" : "sheet has-topbar"} lang={lang}>
+      {/* Desktop: the quiet bar with the project's name in the middle; for a
+          project the pictures as a strip and the writing below, for an essay
+          its columns without rules. The phone keeps the ruled masthead, its
+          own slider and the column under it. */}
+      <TopBar
+        lang={lang}
+        other={other}
+        close={href(lang, "/")}
+        middle={
+          <>
+            <b className="topbar-title">{project.title}</b> <span className="topbar-kind">/{kindLabel.toLowerCase()}</span>
+          </>
+        }
+      />
       {!isEssay && <ProjectStage slides={slides} title={project.title} lang={lang} />}
       {!isEssay && (
         <section id="opis" className="ps-info">
