@@ -43,10 +43,11 @@ export default function ProjectStage({ slides, title, lang = "sl" }: { slides: S
         <span className="ps-cap" aria-live="polite">
           {pictures[0].caption ?? ""}
         </span>
-        <a href="#opis" className="ps-down">
-          {lang === "en" ? "about the project" : "opis projekta"} <b aria-hidden="true">↓</b>
-        </a>
       </div>
+      {/* Just above the line at the bottom, the way down to the writing. */}
+      <a href="#opis" className="ps-down">
+        {lang === "en" ? "about the project" : "opis projekta"} <b aria-hidden="true">↓</b>
+      </a>
 
       <div className="ps-foot">
         <span />

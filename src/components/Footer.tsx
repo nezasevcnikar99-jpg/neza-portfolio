@@ -1,26 +1,17 @@
 import { getSettings } from "@/lib/settings";
 
+/**
+ * The page's foot. On a desktop, under the quiet bar, it is set like that bar:
+ * one line, the name on the left, the address in the middle, the year on the
+ * right, with the same room around it and no rule over it.
+ */
 export default async function Footer() {
   const settings = await getSettings();
   return (
-    <footer
-      style={{
-        padding: "56px var(--page-pad)",
-        borderTop: "1px solid var(--rule)",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "flex-end",
-        flexWrap: "wrap",
-        gap: 24,
-      }}
-    >
-      <div>
-        <div style={{ fontSize: 15, marginBottom: 8 }}>
-          {settings.name}
-        </div>
-        <div style={{ fontSize: 13, color: "var(--muted)" }}>{settings.email}</div>
-      </div>
-      <div style={{ fontSize: 12, color: "var(--faint)" }}>© {new Date().getFullYear()}</div>
+    <footer className="site-foot">
+      <div className="site-foot-name">{settings.name}</div>
+      <div className="site-foot-mail">{settings.email}</div>
+      <div className="site-foot-year">© {new Date().getFullYear()}</div>
     </footer>
   );
 }
