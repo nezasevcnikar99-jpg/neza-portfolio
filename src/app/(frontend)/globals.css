@@ -1080,15 +1080,6 @@ html.landing-passed section.landing {
   padding: 0;
 }
 
-/* A finger's push from the landing settles on the work, never half way. */
-html:has(section.landing):not(.landing-passed) {
-  scroll-snap-type: y mandatory;
-}
-html:not(.landing-passed) section.landing,
-html:not(.landing-passed) .after-landing {
-  scroll-snap-align: start;
-}
-
 /* Rides over the landing rather than pushing it. */
 .after-landing {
   position: relative;
