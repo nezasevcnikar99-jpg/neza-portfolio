@@ -3148,13 +3148,25 @@ html:has(.ps) {
     font-size: 12px;
   }
 
+  /* The index: the name and the menu a little lower, the piece in the
+     middle a little lower still. */
+  .has-topbar:not(:has(.topbar-title)) {
+    --bar: 68px;
+  }
+  .topbar:not(:has(.topbar-title)) {
+    padding-top: 28px;
+  }
   .bd-stage {
     --c: min(68vw, 46svh);
     min-height: 360px;
   }
+  .bd-it,
+  .bd-marks {
+    top: 51%;
+  }
   .bd-scap {
     font-size: 12px;
-    top: calc(47% + var(--c) / 2 + 30px);
+    top: calc(51% + var(--c) / 2 + 30px);
   }
 
   /* A project: the picture across the width, as on Niansa. */
