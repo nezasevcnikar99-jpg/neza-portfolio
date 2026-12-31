@@ -22,14 +22,16 @@ export default function ProjectStage({ slides, title, lang = "sl" }: { slides: S
     <section className="ps" aria-label={lang === "en" ? "Pictures" : "Slike"}>
       {pictures.map((s, i) => (
         <figure key={i} className="ps-it" data-cap={s.caption ?? ""}>
+          {/* All load at once (they are small now), so none is still arriving
+              as the strip brings it in. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...fit(s.image!, SIZES)} alt="" className="is-bw" loading={i < 3 ? "eager" : "lazy"} decoding="async" draggable={false} />
+          <img {...fit(s.image!, SIZES)} alt="" className="is-bw" loading="eager" decoding="async" draggable={false} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             {...fit(s.image!, SIZES)}
             alt={s.image!.alt || title}
             className="is-col"
-            loading={i < 3 ? "eager" : "lazy"}
+            loading="eager"
             decoding="async"
             draggable={false}
           />

@@ -2977,6 +2977,13 @@ html:has(.ps) {
   scroll-snap-align: end;
 }
 
+/* A piece on screen keeps its colour picture on a layer of its own, so the
+   fade to grey is the graphics card's work, not a repaint every frame. */
+.bd-it.is-near img.is-col,
+.ps-it.is-near img.is-col {
+  will-change: opacity;
+}
+
 /* Strips take a finger's sideways drag; up and down still scroll the page. */
 .bd-stage,
 .ps {
@@ -3197,6 +3204,10 @@ html:has(.ps) {
     width: 120px;
   }
   .ps-cursor {
+    display: none;
+  }
+  /* A phone sees one picture at a time, always in colour: no grey under it. */
+  .ps-it img.is-bw {
     display: none;
   }
 

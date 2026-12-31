@@ -29,6 +29,9 @@ type Options = {
   gap: number;
   /** Fade the pieces beside the middle as well as shrinking them. */
   fade?: boolean;
+  /** Turn the pieces beside the middle grey (default); off where they are
+   *  never seen beside it, which spares the phone a fade every frame. */
+  colour?: boolean;
   onChange: (i: number) => void;
 };
 
@@ -38,7 +41,9 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 export function createStrip(initial: HTMLElement[], o: Options): Strip {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let items = initial;
-  let colours = items.map((el) => el.querySelector<HTMLElement>(".is-col"));
+  const pick = (list: HTMLElement[]) => (o.colour === false ? list.map(() => null) : list.map((el) => el.querySelector<HTMLElement>(".is-col")));
+  let colours = pick(items);
+  let dur = DURATION;
   let pos = 0;
   let from = 0;
   let target = 0;
@@ -66,6 +71,8 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
       // ever moves the one or two pictures that can be seen.
       const off = Math.abs(x) - (big * scale) / 2 > half + 8;
       el.style.visibility = off ? "hidden" : "";
+      // On screen: its colour fades on the graphics card, not repainted.
+      if (el.classList.contains("is-near") === off) el.classList.toggle("is-near", !off);
       if (off) return;
       el.style.transform = `translate3d(${x}px,0,0) scale(${scale})`;
       el.style.opacity = o.fade ? String(1 - Math.min(0.55, t * 0.55)) : "";
@@ -82,7 +89,7 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
   };
 
   const tick = (now: number) => {
-    const k = reduced ? 1 : Math.min(1, (now - t0) / DURATION);
+    const k = reduced ? 1 : Math.min(1, (now - t0) / dur);
     pos = from + (target - from) * ease(k);
     render();
     if (k < 1) raf = requestAnimationFrame(tick);
@@ -98,6 +105,7 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
     const changed = n !== target;
     from = pos;
     target = n;
+    dur = DURATION;
     t0 = performance.now();
     if (!raf) raf = requestAnimationFrame(tick);
     if (changed) o.onChange(n);
@@ -111,7 +119,7 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
       el.classList.remove("is-current");
     });
     items = next;
-    colours = items.map((el) => el.querySelector<HTMLElement>(".is-col"));
+    colours = pick(items);
     pos = from = target = 0;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
@@ -151,6 +159,9 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
       target = n;
       o.onChange(n);
     }
+    // After a drag only the rest of the way is left: a shorter glide, so it
+    // carries on at about the pace the finger let go with.
+    dur = Math.max(260, DURATION * Math.min(1, Math.abs(target - pos)));
     t0 = performance.now();
     if (!raf) raf = requestAnimationFrame(tick);
   };

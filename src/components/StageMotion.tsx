@@ -37,7 +37,7 @@ export default function StageMotion() {
     // On a phone the picture fills the width and only slides, never resized
     // on the way, so it stays sharp; on a desktop the neighbours stand small.
     const phone = window.matchMedia("(max-width: 900px)").matches;
-    const strip: Strip = createStrip(items, phone ? { small: 1, gap: 0.08, fade: true, onChange } : { small: 0.3, gap: 0.05, fade: true, onChange });
+    const strip: Strip = createStrip(items, phone ? { small: 1, gap: 0.08, fade: true, colour: false, onChange } : { small: 0.3, gap: 0.05, fade: true, onChange });
 
     // While the pictures fill the screen; once scrolled to the text, the keys
     // and wheel belong to the page again.
