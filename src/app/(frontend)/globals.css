@@ -20,8 +20,9 @@
   /* The page's foot, thinner still. */
   --foot: 48px;
   --foot-pad: 18px;
-  /* The band at the bottom of the index and a project's strip. */
-  --band: var(--bar);
+  /* The band at the bottom of the index and a project's strip: a little
+     lower than the bar. */
+  --band: 70px;
 }
 
 @theme inline {
@@ -2141,6 +2142,15 @@ html.landing-passed section.landing {
   .has-topbar > .site-foot .site-foot-mail {
     color: var(--faint);
   }
+  /* Under a project or an essay the name is already in the bar: the foot
+     keeps the mail and the year, and is a little taller. */
+  .has-topbar:has(.topbar-title) {
+    --foot: 64px;
+    --foot-pad: 24px;
+  }
+  .has-topbar:has(.topbar-title) > .site-foot .site-foot-name {
+    display: none;
+  }
 }
 
 /* --- Desktop: the quiet bar, the index board, a project's strip ---------------- */
@@ -2249,7 +2259,7 @@ html.landing-passed section.landing {
   align-items: end;
   box-sizing: border-box;
   height: var(--band);
-  padding: 0 var(--page-pad) var(--bar-pad);
+  padding: 0 var(--page-pad) calc(var(--bar-pad) - 6px);
   background: var(--sheet);
   font-size: 13px;
   line-height: 1;
@@ -3241,7 +3251,7 @@ a.pg-lines:hover {
        edge, the same 30px between their two rows. */
     --bar: 60px;
     --bar-pad: 20px;
-    --band: 92px;
+    --band: 80px;
     --foot: 44px;
     --foot-pad: 16px;
   }
@@ -3502,6 +3512,21 @@ a.pg-lines:hover {
   }
   .has-topbar > .site-foot .site-foot-year {
     display: none;
+  }
+  .has-topbar:has(.topbar-title) {
+    --foot: 58px;
+    --foot-pad: 20px;
+  }
+  .has-topbar:has(.topbar-title) > .site-foot {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "mail year";
+  }
+  .has-topbar:has(.topbar-title) > .site-foot .site-foot-mail {
+    justify-self: start;
+  }
+  .has-topbar:has(.topbar-title) > .site-foot .site-foot-year {
+    display: block;
+    font-size: 12px;
   }
 }
 
