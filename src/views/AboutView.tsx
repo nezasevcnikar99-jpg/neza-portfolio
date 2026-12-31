@@ -16,7 +16,20 @@ export default async function AboutView({ lang }: { lang: Lang }) {
   // Work is kept in the same list as schooling in the admin; a row written
   // "Delovne izkušnje - …" is listed under its own heading instead.
   const WORK = /^\s*(delovne izkušnje|work experience)\s*[-–—:]\s*/i;
-  const rows = about.education ?? [];
+  // Newest first, whatever order they were typed in: by when it ended (an
+  // ongoing one, "danes", counts as now), then by when it began.
+  const span = (range: string) => {
+    const years = (range.match(/\d{4}/g) ?? []).map(Number);
+    const start = years[0] ?? 0;
+    const end = /danes|today|present|now|zdaj/i.test(range) ? 9999 : (years[years.length - 1] ?? start);
+    return [end, start];
+  };
+  const newest = (a: { dateRange: string }, b: { dateRange: string }) => {
+    const [ea, sa] = span(a.dateRange);
+    const [eb, sb] = span(b.dateRange);
+    return eb - ea || sb - sa;
+  };
+  const rows = [...(about.education ?? [])].sort(newest);
   const education = rows.filter((item) => !WORK.test(item.label));
   const work = rows
     .filter((item) => WORK.test(item.label))
