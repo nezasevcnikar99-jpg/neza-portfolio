@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Header from "@/components/Header";
+import TopBar from "@/components/TopBar";
 import Footer from "@/components/Footer";
 import { getArchiveGroups } from "@/lib/projects-data";
 import { CATEGORIES } from "@/lib/categories";
@@ -31,49 +31,49 @@ export default async function ArchiveView({ vrsta, lang }: { vrsta?: string; lan
   const range = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "";
 
   return (
-    <div className="sheet" lang={lang}>
-      <Header active="arhiv" title={t.archive} lang={lang} other={lang === "sl" ? "/en/archive" : "/archive"} />
+    <div className="sheet has-topbar" lang={lang}>
+      <TopBar lang={lang} other={lang === "sl" ? "/en/archive" : "/archive"} middle={<span className="topbar-where">/{t.archive.toLowerCase()}</span>} />
 
-      <div className="ruled page-grid">
-        <div className="cell page-cell">
-          <span className="page-label">{t.works(all.length)}</span>
-          <span className="page-note">{range}</span>
-
-          <nav className="archive-filter" aria-label={t.kindOfWork}>
-            <Link href={base} className={active ? "archive-kind-link" : "archive-kind-link is-active"}>
-              {t.all} <span>{all.length}</span>
+      {/* The same quiet page as a project's writing: a narrow column of
+          labels on the left, the list on the right, no rules. */}
+      <main className="pg">
+        <div className="pg-row">
+          <span className="pg-label">
+            {t.works(all.length)} · {range}
+          </span>
+          <nav className="pg-filters" aria-label={t.kindOfWork}>
+            <Link href={base} className={active ? undefined : "is-on"}>
+              {t.all.toLowerCase()}
             </Link>
-            {kinds.map(({ kind: kindName, count }) => (
+            {kinds.map(({ kind: kindName }) => (
               <Link
                 key={kindName}
                 href={`${base}?vrsta=${encodeURIComponent(kindName)}`}
-                className={active === kindName ? "archive-kind-link is-active" : "archive-kind-link"}
+                className={active === kindName ? "is-on" : undefined}
               >
-                {kind(lang, kindName)} <span>{count}</span>
+                {kind(lang, kindName).toLowerCase()}
               </Link>
             ))}
           </nav>
         </div>
 
-        <div className="cell page-cell archive-cell" style={{ gridColumn: "span 3" }}>
-          {shown.map((g) => (
-            <section key={g.year} className="archive-year">
-              <h2 className="page-label">{g.year}</h2>
-              <ul className="archive-list">
-                {g.items.map((p) => (
-                  <li key={p.slug}>
-                    <Link href={href(lang, `/projects/${p.slug}`)} className="archive-row">
-                      <span className="archive-title">{p.title}</span>
-                      <span className="archive-kind">{kind(lang, p.category)}</span>
-                      <span className="archive-num">{p.num}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </div>
+        {shown.map((g) => (
+          <section key={g.year} className="pg-row">
+            <h2 className="pg-label">{g.year}</h2>
+            <ul className="pg-list">
+              {g.items.map((p) => (
+                <li key={p.slug}>
+                  <Link href={href(lang, `/projects/${p.slug}`)} className="pg-item">
+                    <span className="pg-num">{p.num}</span>
+                    <span className="pg-title">{p.title}</span>
+                    <span className="pg-kind">{kind(lang, p.category)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </main>
 
       <Footer />
     </div>

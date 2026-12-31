@@ -1,6 +1,5 @@
-import { Fragment } from "react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
-import Header from "@/components/Header";
+import TopBar from "@/components/TopBar";
 import Footer from "@/components/Footer";
 import { getAbout, getSettings } from "@/lib/settings";
 import type { Media } from "@/payload-types";
@@ -29,70 +28,55 @@ export default async function AboutView({ lang }: { lang: Lang }) {
   ].filter((row) => row.items.length > 0);
 
   return (
-    <div className="sheet" lang={lang}>
-      <Header active="about" title={t.about} lang={lang} other={lang === "sl" ? "/en/about" : "/about"} />
+    <div className="sheet has-topbar" lang={lang}>
+      <TopBar lang={lang} other={lang === "sl" ? "/en/about" : "/about"} middle={<span className="topbar-where">/{t.about.toLowerCase()}</span>} />
 
-      <div className="ruled page-grid">
-        {/* Without a portrait the text takes its place rather than an empty frame. */}
-        {portrait?.url && (
-          <div className="cell cell-image is-static">
-            <span className="cell-inner">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+      <main className="pg">
+        <div className="pg-row">
+          <div className="pg-side">
+            {portrait?.url && (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={portrait.url}
                 alt={portrait.alt}
-                className="cell-photo"
+                className="pg-portrait"
                 style={{ objectPosition: `${portrait.focalX ?? 50}% ${portrait.focalY ?? 50}%` }}
               />
-            </span>
+            )}
           </div>
-        )}
-
-        {/* An empty first column keeps the text to the same measure and edge as
-            the lists below it. */}
-        {!portrait?.url && <div className="cell" />}
-        <div className="cell page-cell" style={{ gridColumn: "span 2" }}>
-          <div className="bio">{about.bio && <RichText data={about.bio} />}</div>
+          <div className="pg-bio">{about.bio && <RichText data={about.bio} />}</div>
         </div>
 
-        <div className="cell page-cell">
-          <span className="page-label">{t.contactLabel}</span>
-          <a href={`mailto:${settings.email}`} className="page-note">
-            {settings.email}
-          </a>
-          {settings.phone?.trim() && (
-            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="page-note">
-              {settings.phone.trim()}
-            </a>
-          )}
+        <div className="pg-row">
+          <span className="pg-label">{t.contactLabel}</span>
+          <div className="pg-lines">
+            <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            {settings.phone?.trim() && <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}>{settings.phone.trim()}</a>}
+          </div>
         </div>
 
         {factRows.map((row) => (
-          <Fragment key={row.title}>
-            <div className="cell page-cell">
-              <span className="page-label">{row.title}</span>
-            </div>
-            <div className="cell page-cell" style={{ gridColumn: "span 3" }}>
-              <ul className="fact-list">
-                {row.items.map((item, i) => (
-                  <li key={item.id ?? i}>
-                    <span>{item.label}</span>
-                    {/* "2017 - 2021" and "2025-2026" typed either way, set as a range. */}
-                    <span className="page-note fact-date">{item.dateRange.replace(/\s*[-–]\s*/g, " – ")}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Fragment>
+          <div key={row.title} className="pg-row">
+            <span className="pg-label">{row.title}</span>
+            <ul className="pg-list">
+              {row.items.map((item, i) => (
+                <li key={item.id ?? i} className="pg-fact">
+                  <span>{item.label}</span>
+                  {/* "2017 - 2021" and "2025-2026" typed either way, set as a range. */}
+                  <span className="pg-kind">{item.dateRange.replace(/\s*[-–]\s*/g, " – ")}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
 
-        <div className="cell page-cell">
-          <span className="page-label">{t.skills}</span>
-        </div>
-        <div className="cell page-cell" style={{ gridColumn: "span 3" }}>
-          <p className="page-text">{(about.skills ?? []).map((s) => s.skill).join(" · ")}</p>
-        </div>
-      </div>
+        {(about.skills ?? []).length > 0 && (
+          <div className="pg-row">
+            <span className="pg-label">{t.skills}</span>
+            <p className="pg-text">{(about.skills ?? []).map((s) => s.skill).join(" · ")}</p>
+          </div>
+        )}
+      </main>
 
       <Footer />
     </div>
