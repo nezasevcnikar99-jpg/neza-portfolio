@@ -53,12 +53,11 @@ function parse(source, file) {
     if (!raw.trim() || raw.trim().startsWith("#")) continue;
 
     if (/^\s/.test(raw) && inGallery) {
-      // file | stran or galerija | caption | English caption
-      const [name, where, caption, captionEn] = raw.split("|").map((part) => part.trim());
+      // file | (stran or galerija, no longer used) | caption | English caption
+      const [name, , caption, captionEn] = raw.split("|").map((part) => part.trim());
       if (!name) continue;
       gallery.push({
         file: name,
-        onPage: !/^galerij/i.test(where ?? ""),
         caption: caption || null,
         captionEn: captionEn || null,
       });
@@ -377,7 +376,6 @@ async function importOne(name) {
     ...only("quote", meta.citat),
     ...only("stranka", meta.stranka),
     ...only("vloga", meta.vloga),
-    ...only("imgLabel", meta.oznaka),
     ...only("intro", intro),
     ...(meta.velikost ? { gridSize: size(meta.velikost, name) } : {}),
     ...(meta.oblika ? { asText: /^besedil/i.test(meta.oblika.trim()) } : {}),
@@ -399,11 +397,6 @@ async function importOne(name) {
   if (meta.izrez) {
     const [x, y] = meta.izrez.split(/[\s,/]+/).map(Number);
     if (Number.isFinite(x) && Number.isFinite(y)) data.indexFocal = { x, y };
-  }
-
-  // The picture seen through the panel on the index when the pointer is over it.
-  if (meta.druga) {
-    data.hoverImage = await mediaId(token, meta.druga, `${title} – ob prehodu`, cache);
   }
 
   // A PDF to download: uploaded from content/files like any other file.

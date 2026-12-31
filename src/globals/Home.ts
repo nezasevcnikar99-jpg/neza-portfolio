@@ -42,7 +42,7 @@ export const Home: GlobalConfig = {
       defaultValue: false,
       admin: {
         description:
-          "Za skico na belem papirju. Besedilo postane temno in stoji spodaj levo, pod sliko, zato se je nikoli ne dotakne. Slika se ne obreže, poravnana je spodaj desno. Na pokončnih zaslonih leva tretjina lista izteče čez rob, zato naj bo risba na desni.",
+          "Za skico na belem papirju. Besedilo postane temno; na računalniku stoji levo ob risbi, na telefonu pod njo, zato se je nikoli ne dotakne. Slika se ne obreže. Na pokončnih zaslonih leva tretjina lista izteče čez rob, zato naj bo risba na desni.",
       },
     },
     {
@@ -62,6 +62,9 @@ export const Home: GlobalConfig = {
       type: "textarea",
       label: "Oznaka na naslovnici (npr. Portfolio)",
       required: true,
+      admin: {
+        description: "Izpiše se pod citatom, z malimi črkami in poševnico spredaj, npr. /portfolio.",
+      },
     },
     {
       name: "heroDescriptionEn",

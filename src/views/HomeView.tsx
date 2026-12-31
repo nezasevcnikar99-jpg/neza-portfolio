@@ -1,6 +1,4 @@
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import IndexStrip from "@/components/IndexStrip";
 import IndexBoard from "@/components/IndexBoard";
 import TopBar from "@/components/TopBar";
 import Landing from "@/components/Landing";
@@ -8,7 +6,7 @@ import LandingPass from "@/components/LandingPass";
 import { getAllProjects } from "@/lib/projects-data";
 import { getHome, getSettings } from "@/lib/settings";
 import type { Media } from "@/payload-types";
-import { counterpart, href, T, type Lang } from "@/lib/i18n";
+import { counterpart, href, type Lang } from "@/lib/i18n";
 
 /** The front page, in either language: the landing, then the grid of work. */
 export default async function HomeView({ lang }: { lang: Lang }) {
@@ -44,9 +42,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
           other={counterpart(lang, href(lang, "/"))}
           middle={<span className="topbar-where">/{lang === "en" ? "all" : "vse"}</span>}
         />
-        <Header title={T[lang].projects} lang={lang} other={counterpart(lang, href(lang, "/"))} />
         <IndexBoard projects={projects} lang={lang} />
-        <IndexStrip projects={projects} lang={lang} />
         <Footer />
       </div>
     </>

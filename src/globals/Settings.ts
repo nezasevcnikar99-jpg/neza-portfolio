@@ -10,7 +10,7 @@ export const Settings: GlobalConfig = {
     {
       name: "name",
       type: "text",
-      label: "Ime, prikazano v glavi in nogi strani",
+      label: "Ime, prikazano v glavi strani in na naslovnici",
       required: true,
     },
     {

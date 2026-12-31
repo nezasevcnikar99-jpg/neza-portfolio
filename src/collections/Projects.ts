@@ -88,7 +88,7 @@ export const Projects: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "Oblika naslovne slike v mreži na prvi strani. Projekti se v mrežo razporedijo po kompoziciji, ne po vrstnem redu. Pri »Samodejno« obliko določi naslovna slika: ležeča dobi široko mesto, pokončna ali kvadratna kvadrat.",
+          "Oblika naslovne slike v mreži na prvi strani: ležeča zasede dve polji, kvadrat eno. Pri »Samodejno« obliko določi naslovna slika sama.",
       },
     },
     {
@@ -99,7 +99,7 @@ export const Projects: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "Za eseje in druga pisna dela: besedilo teče čez srednja dva stolpca za branje, slike in galerija stojijo ob strani. Ni vezano na kategorijo.",
+          "Za eseje in druga pisna dela: besedilo teče po sredini strani za branje, slike stojijo ob strani, vse po vrsti in s podnapisi. Ni vezano na kategorijo.",
       },
     },
     {
@@ -123,7 +123,7 @@ export const Projects: CollectionConfig = {
       name: "quote",
       type: "text",
       admin: {
-        description: "Kratek citat, prikazan ob prehodu miške čez projekt na Domov.",
+        description: "Kratek citat. Izpiše se v opisu projekta (pod slikami), na prvi strani pa namesto slike, če projekt nima naslovne slike.",
       },
     },
     {
@@ -146,33 +146,16 @@ export const Projects: CollectionConfig = {
       name: "heroImage",
       type: "upload",
       relationTo: "media",
-    },
-    {
-      // Seen through the white panel when the pointer is over the project on
-      // the index. Left empty, the first photograph of the gallery is used.
-      name: "hoverImage",
-      type: "upload",
-      relationTo: "media",
-      label: "Druga slika ob prehodu miške",
-      filterOptions: { mimeType: { contains: "image" } },
+      label: "Naslovna slika",
       admin: {
-        description:
-          "Na prvi strani rahlo prosije skozi belo ploščo s citatom. Če je prazno, se vzame prva fotografija ali vizualizacija iz galerije.",
-      },
-    },
-    {
-      name: "imgLabel",
-      type: "text",
-      label: "Oznaka manjkajoče slike",
-      admin: {
-        description: 'Prikazano dokler glavna fotografija ni naložena (npr. "fotografija objekta", "vizualizacija").',
+        description: "Na prvi strani v mreži in na traku ter prva slika na traku projekta.",
       },
     },
     {
       name: "intro",
       type: "textarea",
       admin: {
-        description: "Uvodni odstavek na strani projekta.",
+        description: "Uvodni odstavek v opisu projekta, pod slikami.",
       },
     },
     {
@@ -250,10 +233,10 @@ export const Projects: CollectionConfig = {
     {
       name: "gallery",
       type: "array",
-      labels: { singular: "Slika", plural: "Galerija" },
+      labels: { singular: "Slika", plural: "Slike projekta" },
       admin: {
         description:
-          "Naslovna slika je na strani projekta vedno prva. Tu odkljukaj še tiste, ki naj se vidijo poleg nje – mest so štiri, torej naslovna in največ tri od tu, po vrstnem redu od zgoraj. Vse ostalo se pokaže šele, ko obiskovalec odpre galerijo.",
+          "Vse slike projekta, po vrstnem redu od zgoraj. Na strani projekta so na traku za naslovno sliko; pri eseju stojijo ob besedilu. Podnapis se izpiše pod sliko.",
       },
       fields: [
         {
@@ -265,21 +248,12 @@ export const Projects: CollectionConfig = {
         {
           name: "caption",
           type: "text",
+          label: "Podnapis",
         },
         {
           name: "captionEn",
           type: "text",
           label: "Caption (English)",
-        },
-        {
-          name: "onPage",
-          type: "checkbox",
-          label: "Pokaži na strani projekta",
-          defaultValue: true,
-          admin: {
-            description:
-              "Odkljukane slike se vidijo na strani projekta, dokler so mesta prosta (poleg naslovne so tri). Neodkljukane so samo v galeriji.",
-          },
         },
       ],
     },

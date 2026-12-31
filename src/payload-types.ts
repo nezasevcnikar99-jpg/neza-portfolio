@@ -218,14 +218,6 @@ export interface Project {
   };
   heroImage?: (number | null) | Media;
   /**
-   * Na prvi strani rahlo prosije skozi belo ploščo s citatom. Če je prazno, se vzame prva fotografija ali vizualizacija iz galerije.
-   */
-  hoverImage?: (number | null) | Media;
-  /**
-   * Prikazano dokler glavna fotografija ni naložena (npr. "fotografija objekta", "vizualizacija").
-   */
-  imgLabel?: string | null;
-  /**
    * Uvodni odstavek na strani projekta.
    */
   intro?: string | null;
@@ -292,10 +284,6 @@ export interface Project {
         image: number | Media;
         caption?: string | null;
         captionEn?: string | null;
-        /**
-         * Odkljukane slike se vidijo na strani projekta, dokler so mesta prosta (poleg naslovne so tri). Neodkljukane so samo v galeriji.
-         */
-        onPage?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -444,8 +432,6 @@ export interface ProjectsSelect<T extends boolean = true> {
         y?: T;
       };
   heroImage?: T;
-  hoverImage?: T;
-  imgLabel?: T;
   intro?: T;
   stranka?: T;
   vloga?: T;
@@ -468,7 +454,6 @@ export interface ProjectsSelect<T extends boolean = true> {
         image?: T;
         caption?: T;
         captionEn?: T;
-        onPage?: T;
         id?: T;
       };
   updatedAt?: T;

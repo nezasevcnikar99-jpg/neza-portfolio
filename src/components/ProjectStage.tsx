@@ -1,7 +1,13 @@
-import type { Slide } from "./ProjectGallery";
+import type { Media } from "@/payload-types";
 import StageMotion from "./StageMotion";
 import type { Lang } from "@/lib/i18n";
 import { fit } from "@/lib/fit";
+
+/** One of a project's pictures, with its caption. */
+export type Slide = {
+  image: Media | null;
+  caption?: string | null;
+};
 
 /** Across a phone; a little over half of a desktop. */
 const SIZES = "(max-width: 900px) 100vw, 60vw";

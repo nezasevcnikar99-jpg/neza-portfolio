@@ -3,9 +3,24 @@ import type React from "react";
 import type { Media } from "@/payload-types";
 import type { Project } from "@/lib/projects";
 import { href, kind, localize, type Lang } from "@/lib/i18n";
-import { GROUPS } from "./IndexStrip";
 import BoardMotion from "./BoardMotion";
 import { fit } from "@/lib/fit";
+
+/** The filters at the foot, in each language. */
+const GROUPS = {
+  sl: [
+    ["vse", "vse"],
+    ["arh", "arhitektura"],
+    ["esej", "eseji"],
+    ["graf", "grafika"],
+  ],
+  en: [
+    ["vse", "all"],
+    ["arh", "architecture"],
+    ["esej", "essays"],
+    ["graf", "graphics"],
+  ],
+} as const;
 
 const groupOf = (category?: string | null) =>
   category === "Esej" ? "esej" : category === "Grafično oblikovanje" ? "graf" : "arh";
@@ -32,8 +47,7 @@ const isWide = (p: Project, hero: Media | null) => {
  * black and white that turn to colour under the pointer, with the name under
  * them. The strip: one piece large in the middle, the others small and grey
  * either side, moved sideways. The filters sit at the bottom right in both.
- * The phone has its own strip (IndexStrip); each is hidden where the other is
- * shown.
+ * On a phone only the strip.
  */
 export default function IndexBoard({ projects, lang = "sl" }: { projects: Project[]; lang?: Lang }) {
   // Newest year first; within a year the admin's order, as everywhere else.

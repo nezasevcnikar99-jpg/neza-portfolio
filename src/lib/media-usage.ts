@@ -12,12 +12,10 @@ export const MEDIA_USAGE_SQL = `
   WITH refs(media_id, label) AS (
     SELECT hero_image_id, title || ' · naslovna' FROM projects WHERE hero_image_id IS NOT NULL
     UNION ALL
-    SELECT g.image_id, p.title || CASE WHEN g.on_page THEN ' · na strani' ELSE ' · galerija' END
+    SELECT g.image_id, p.title || ' · na strani'
       FROM projects_gallery g JOIN projects p ON p.id = g._parent_id WHERE g.image_id IS NOT NULL
     UNION ALL
     SELECT document_id, title || ' · za prenos' FROM projects WHERE document_id IS NOT NULL
-    UNION ALL
-    SELECT hover_image_id, title || ' · ob prehodu' FROM projects WHERE hover_image_id IS NOT NULL
     UNION ALL
     SELECT landing_media_id, 'Naslovnica' FROM home WHERE landing_media_id IS NOT NULL
     UNION ALL
