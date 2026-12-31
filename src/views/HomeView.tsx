@@ -2,6 +2,7 @@ import Footer from "@/components/Footer";
 import IndexBoard from "@/components/IndexBoard";
 import TopBar from "@/components/TopBar";
 import Landing from "@/components/Landing";
+import PageMotion from "@/components/PageMotion";
 import LandingPass from "@/components/LandingPass";
 import { getAllProjects } from "@/lib/projects-data";
 import { getHome, getSettings } from "@/lib/settings";
@@ -36,15 +37,17 @@ export default async function HomeView({ lang }: { lang: Lang }) {
         light={home.landingLight === true}
       />
 
-      <div className="sheet after-landing has-topbar" lang={lang}>
-        <TopBar
-          lang={lang}
-          other={counterpart(lang, href(lang, "/"))}
-          middle={<span className="topbar-where">/{lang === "en" ? "all" : "vse"}</span>}
-        />
-        <IndexBoard projects={projects} lang={lang} />
-        <Footer />
-      </div>
+      <PageMotion>
+        <div className="sheet after-landing has-topbar" lang={lang}>
+          <TopBar
+            lang={lang}
+            other={counterpart(lang, href(lang, "/"))}
+            middle={<span className="topbar-where">/{lang === "en" ? "all" : "vse"}</span>}
+          />
+          <IndexBoard projects={projects} lang={lang} />
+          <Footer />
+        </div>
+      </PageMotion>
     </>
   );
 }

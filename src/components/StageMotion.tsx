@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createStrip, stripInput, type Strip } from "@/lib/strip-engine";
+import { glide, gliding } from "@/lib/glide";
 
 /**
  * Runs a project's strip of pictures (ProjectStage): the strip itself, the
@@ -22,7 +23,6 @@ export default function StageMotion() {
     const cursor = stage.querySelector<HTMLElement>(".ps-cursor");
     const zones = Array.from(stage.querySelectorAll<HTMLElement>(".ps-hot span"));
     const down = stage.querySelector<HTMLAnchorElement>(".ps-down");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pad = (n: number) => String(n).padStart(2, "0");
     const n = items.length;
 
@@ -69,7 +69,7 @@ export default function StageMotion() {
       const target = document.getElementById("opis");
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      glide(Math.round(target.getBoundingClientRect().top - stage.getBoundingClientRect().top));
     };
 
     // Two stops, the pictures and the writing: a turn of the wheel between
@@ -90,15 +90,55 @@ export default function StageMotion() {
       }
       if (e.deltaY > 0 && y < stop - 2) {
         e.preventDefault();
-        busy = now + 800;
-        window.scrollTo({ top: stop, behavior: reduced ? "auto" : "smooth" });
+        busy = now + 900;
+        glide(stop);
       } else if (e.deltaY < 0 && y > 0 && y <= stop + 2) {
         e.preventDefault();
-        busy = now + 800;
-        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        busy = now + 900;
+        glide(0);
       }
     };
     window.addEventListener("wheel", onPageWheel, { passive: false });
+
+    // A finger: a push that comes to rest between the two stops is carried
+    // on, to the writing if it went down, back to the pictures if it went up.
+    // Once in the writing nothing pulls: it reads like any page.
+    let settle = 0;
+    let touching = false;
+    let lastY = window.scrollY;
+    let dir = 0;
+    const finish = () => {
+      if (touching || !info || gliding()) return;
+      // A short page may not reach the writing's top; its end is the stop then.
+      const stop = Math.min(
+        Math.round(info.getBoundingClientRect().top - stage.getBoundingClientRect().top),
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const y = window.scrollY;
+      if (y <= 1 || y >= stop - 2) return;
+      glide(dir > 0 ? stop : 0);
+    };
+    const onTouchStart = () => {
+      touching = true;
+      window.clearTimeout(settle);
+    };
+    const onTouchEnd = () => {
+      touching = false;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(finish, 140);
+    };
+    const onPageScroll = () => {
+      const y = window.scrollY;
+      if (y !== lastY) dir = y > lastY ? 1 : -1;
+      lastY = y;
+      if (touching) return;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(finish, 140);
+    };
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    window.addEventListener("scroll", onPageScroll, { passive: true });
 
     zones.forEach((z) => {
       z.addEventListener("mousemove", onMove);
@@ -121,6 +161,11 @@ export default function StageMotion() {
       });
       down?.removeEventListener("click", onDown);
       window.removeEventListener("wheel", onPageWheel);
+      window.clearTimeout(settle);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+      window.removeEventListener("scroll", onPageScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);

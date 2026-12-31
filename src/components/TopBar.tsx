@@ -35,7 +35,8 @@ export default async function TopBar({
   );
 
   return (
-    <div className="topbar">
+    // Its own layer in a page change: it stays put while the page under it fades.
+    <div className="topbar" style={{ viewTransitionName: "topbar" }}>
       <Link href={href(lang, "/")} className="topbar-name">
         {settings.name}
       </Link>
@@ -62,7 +63,12 @@ export default async function TopBar({
           </span>
         )}
         {close && (
-          <Link href={close} className="topbar-x" aria-label={lang === "en" ? "Close" : "Zapri"}>
+          <Link
+            href={close}
+            className="topbar-x"
+            aria-label={lang === "en" ? "Close" : "Zapri"}
+            transitionTypes={["nav-back"]}
+          >
             ×
           </Link>
         )}

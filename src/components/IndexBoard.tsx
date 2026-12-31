@@ -146,6 +146,7 @@ function Cell({ p, i, lang }: { p: Project; i: number; lang: Lang }) {
   return (
     <Link
       href={href(lang, `/projects/${p.slug}`)}
+      transitionTypes={["nav-forward"]}
       className={isWide(p, hero) ? "bd-cell is-wide" : "bd-cell"}
       data-g={groupOf(p.category)}
       style={{ "--o": i } as React.CSSProperties}
@@ -175,6 +176,7 @@ function StripItem({ p, i, lang }: { p: Project; i: number; lang: Lang }) {
   return (
     <Link
       href={href(lang, `/projects/${p.slug}`)}
+      transitionTypes={["nav-forward"]}
       className={hero ? "bd-it" : "bd-it is-text"}
       data-g={groupOf(p.category)}
       data-n={pad(i + 1)}

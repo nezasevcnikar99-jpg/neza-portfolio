@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import EssayFigures from "@/components/EssayFigures";
 import ProjectStage, { type Slide } from "@/components/ProjectStage";
 import TopBar from "@/components/TopBar";
+import PageMotion from "@/components/PageMotion";
 import { getProjectBySlug, getNextProject } from "@/lib/projects-data";
 import { href, kind, localize, T, type Lang } from "@/lib/i18n";
 import type { Media } from "@/payload-types";
@@ -123,44 +124,94 @@ export default async function ProjectView({ slug, lang }: { slug: string; lang: 
   const quote = project.quote?.trim();
 
   return (
-    <div className={isEssay ? "sheet has-topbar is-essay" : "sheet has-topbar"} lang={lang}>
-      {/* Desktop: the quiet bar with the project's name in the middle; for a
+    <PageMotion>
+      <div className={isEssay ? "sheet has-topbar is-essay" : "sheet has-topbar"} lang={lang}>
+        {/* Desktop: the quiet bar with the project's name in the middle; for a
           project the pictures as a strip and the writing below, for an essay
           its columns without rules. The phone keeps the ruled masthead, its
           own slider and the column under it. */}
-      <TopBar
-        lang={lang}
-        other={other}
-        close={href(lang, "/")}
-        middle={
-          <>
-            <b className="topbar-title">{project.title}</b>{" "}
-            <span className="topbar-kind">/{kindLabel.toLowerCase()}</span>
-          </>
-        }
-      />
-      {!isEssay && <ProjectStage slides={slides} title={project.title} lang={lang} />}
-      {!isEssay && (
-        <section id="opis" className="ps-info">
-          <div className="ps-card">
-            <div className="ps-ttl">
-              <h2>
-                {project.title}
-                {project.subtitle && <span className="ps-sub"> — {project.subtitle}</span>}
-              </h2>
-              <span className="ps-sub">
-                {kindLabel}, {project.year}
-              </span>
+        <TopBar
+          lang={lang}
+          other={other}
+          close={href(lang, "/")}
+          middle={
+            <>
+              <b className="topbar-title">{project.title}</b>{" "}
+              <span className="topbar-kind">/{kindLabel.toLowerCase()}</span>
+            </>
+          }
+        />
+        {!isEssay && <ProjectStage slides={slides} title={project.title} lang={lang} />}
+        {!isEssay && (
+          <section id="opis" className="ps-info">
+            <div className="ps-card">
+              <div className="ps-ttl">
+                <h2>
+                  {project.title}
+                  {project.subtitle && <span className="ps-sub"> — {project.subtitle}</span>}
+                </h2>
+                <span className="ps-sub">
+                  {kindLabel}, {project.year}
+                </span>
+              </div>
+              <p className="ps-q">{quote ? `\u00bb${quote}\u00ab` : ""}</p>
+              <div className="ps-txt">
+                {project.intro && <p className="ps-lead">{project.intro}</p>}
+                {project.concept && (
+                  <div className="concept">
+                    <RichText data={project.concept} />
+                  </div>
+                )}
+                {document?.url && (
+                  <a href={document.url} className="project-download" target="_blank" rel="noopener noreferrer">
+                    <span>{project.documentLabel?.trim() || t.wholeDocument}</span>
+                    <span className="project-download-meta">
+                      PDF
+                      {document.filesize ? `, ${fileSize(document.filesize, lang)}` : ""} ↓
+                    </span>
+                  </a>
+                )}
+              </div>
+              <dl className="ps-facts">
+                {[{ label: t.kindOfWork, value: kindLabel }, ...facts].map((fact) => (
+                  <div key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <p className="ps-q">{quote ? `\u00bb${quote}\u00ab` : ""}</p>
-            <div className="ps-txt">
-              {project.intro && <p className="ps-lead">{project.intro}</p>}
-              {project.concept && (
-                <div className="concept">
-                  <RichText data={project.concept} />
-                </div>
+          </section>
+        )}
+
+        {/* A written piece: its columns, without rules. */}
+        {isEssay && (
+          <div className="ruled project-grid essay-grid">
+            <aside className="cell project-side">
+              <Link href={href(lang, "/")} className="project-back">
+                {t.back}
+              </Link>
+
+              <span className="page-label">
+                {kind(lang, project.category)} · {project.year}
+              </span>
+
+              {project.subtitle && <p className="project-subtitle">{project.subtitle}</p>}
+
+              {facts.length > 0 && (
+                <dl className="project-facts">
+                  {facts.map((fact) => (
+                    <div key={fact.label} className="project-fact">
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
+
               {document?.url && (
+                // Blob is another origin, where the download attribute is ignored;
+                // a new tab at least keeps the project page open behind the PDF.
                 <a href={document.url} className="project-download" target="_blank" rel="noopener noreferrer">
                   <span>{project.documentLabel?.trim() || t.wholeDocument}</span>
                   <span className="project-download-meta">
@@ -169,126 +220,78 @@ export default async function ProjectView({ slug, lang }: { slug: string; lang: 
                   </span>
                 </a>
               )}
-            </div>
-            <dl className="ps-facts">
-              {[{ label: t.kindOfWork, value: kindLabel }, ...facts].map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-      )}
+            </aside>
 
-      {/* A written piece: its columns, without rules. */}
-      {isEssay && (
-        <div className="ruled project-grid essay-grid">
-          <aside className="cell project-side">
-            <Link href={href(lang, "/")} className="project-back">
-              {t.back}
-            </Link>
-
-            <span className="page-label">
-              {kind(lang, project.category)} · {project.year}
-            </span>
-
-            {project.subtitle && <p className="project-subtitle">{project.subtitle}</p>}
-
-            {facts.length > 0 && (
-              <dl className="project-facts">
-                {facts.map((fact) => (
-                  <div key={fact.label} className="project-fact">
-                    <dt>{fact.label}</dt>
-                    <dd>{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            {document?.url && (
-              // Blob is another origin, where the download attribute is ignored;
-              // a new tab at least keeps the project page open behind the PDF.
-              <a href={document.url} className="project-download" target="_blank" rel="noopener noreferrer">
-                <span>{project.documentLabel?.trim() || t.wholeDocument}</span>
-                <span className="project-download-meta">
-                  PDF
-                  {document.filesize ? `, ${fileSize(document.filesize, lang)}` : ""} ↓
-                </span>
-              </a>
-            )}
-          </aside>
-
-          {/* The essays are written in Slovene and stay so; the English site
+            {/* The essays are written in Slovene and stay so; the English site
                 says it, and marks the text as Slovene for readers and screen readers. */}
-          <article className="cell essay-text" lang="sl">
-            {lang === "en" && (
-              <p className="essay-language" lang="en">
-                {t.essayInSlovene}
-              </p>
-            )}
-            {project.intro && <p className="essay-lead">{project.intro}</p>}
-            {project.concept && (
-              <div className="essay-body">
-                <RichText data={project.concept} converters={withNoteMarks} />
-              </div>
-            )}
-            {(notes.length > 0 || sources.length > 0) && (
-              <footer className="essay-apparatus">
-                {notes.length > 0 && (
-                  <section className="essay-notes">
-                    <h2 className="essay-apparatus-title">{lang === "en" ? "Opombe" : t.notes}</h2>
-                    <ol>
-                      {notes.map((note, i) => (
-                        <li key={i} id={`opomba-${i + 1}`}>
-                          <span className="essay-note-num">{i + 1}</span>
-                          <span className="essay-note-text">
-                            {note}{" "}
-                            <a href={`#ref-${i + 1}`} className="essay-note-back" aria-label={t.backToText}>
-                              ↩
-                            </a>
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-                )}
-                {sources.length > 0 && (
-                  <section className="essay-sources">
-                    <h2 className="essay-apparatus-title">{lang === "en" ? "Viri" : t.sources}</h2>
-                    <ul>
-                      {sources.map((source, i) => (
-                        <li key={i}>{source}</li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </footer>
-            )}
-          </article>
-          <EssayFigures slides={slides} notes={notes} />
-        </div>
-      )}
+            <article className="cell essay-text" lang="sl">
+              {lang === "en" && (
+                <p className="essay-language" lang="en">
+                  {t.essayInSlovene}
+                </p>
+              )}
+              {project.intro && <p className="essay-lead">{project.intro}</p>}
+              {project.concept && (
+                <div className="essay-body">
+                  <RichText data={project.concept} converters={withNoteMarks} />
+                </div>
+              )}
+              {(notes.length > 0 || sources.length > 0) && (
+                <footer className="essay-apparatus">
+                  {notes.length > 0 && (
+                    <section className="essay-notes">
+                      <h2 className="essay-apparatus-title">{lang === "en" ? "Opombe" : t.notes}</h2>
+                      <ol>
+                        {notes.map((note, i) => (
+                          <li key={i} id={`opomba-${i + 1}`}>
+                            <span className="essay-note-num">{i + 1}</span>
+                            <span className="essay-note-text">
+                              {note}{" "}
+                              <a href={`#ref-${i + 1}`} className="essay-note-back" aria-label={t.backToText}>
+                                ↩
+                              </a>
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  )}
+                  {sources.length > 0 && (
+                    <section className="essay-sources">
+                      <h2 className="essay-apparatus-title">{lang === "en" ? "Viri" : t.sources}</h2>
+                      <ul>
+                        {sources.map((source, i) => (
+                          <li key={i}>{source}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </footer>
+              )}
+            </article>
+            <EssayFigures slides={slides} notes={notes} />
+          </div>
+        )}
 
-      <nav className="ruled project-nav">
-        <div className="cell page-cell">
-          <Link href={href(lang, "/")} className="head-link">
-            {t.allProjects}
-          </Link>
-        </div>
-        <div className="cell" />
-        <div className="cell" />
-        <div className="cell page-cell head-end">
-          {next && (
-            <Link href={href(lang, `/projects/${next.slug}`)} className="head-link">
-              {next.title} →
+        <nav className="ruled project-nav">
+          <div className="cell page-cell">
+            <Link href={href(lang, "/")} className="head-link" transitionTypes={["nav-back"]}>
+              {t.allProjects}
             </Link>
-          )}
-        </div>
-      </nav>
+          </div>
+          <div className="cell" />
+          <div className="cell" />
+          <div className="cell page-cell head-end">
+            {next && (
+              <Link href={href(lang, `/projects/${next.slug}`)} className="head-link" transitionTypes={["nav-forward"]}>
+                {next.title} →
+              </Link>
+            )}
+          </div>
+        </nav>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </PageMotion>
   );
 }

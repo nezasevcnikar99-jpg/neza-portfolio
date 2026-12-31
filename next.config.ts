@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
     "/**": ["./node_modules/@img/**"],
   },
   serverExternalPackages: ["sharp"],
+  // Pages pass into one another (a project back to the index) with a short
+  // fade rather than a cut; see PageMotion.
+  experimental: {
+    viewTransition: true,
+  },
 };
 
 export default withPayload(nextConfig, { devBundleServerPackages: false });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { glide, gliding, stopGlide } from "@/lib/glide";
 
 export const LANDING_KEY = "landing-passed";
 
@@ -16,18 +17,17 @@ export default function LandingPass() {
     const landing = document.querySelector<HTMLElement>(".landing");
     if (!landing || root.classList.contains(LANDING_KEY)) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // A finger's push that comes to rest part of the way (a phone's glide
     // stops where it likes) is carried the rest of the way to the work; one
     // that barely left the landing goes back to it.
     let settle = 0;
     let touching = false;
     const finish = () => {
-      if (touching || root.classList.contains(LANDING_KEY)) return;
+      if (touching || gliding() || root.classList.contains(LANDING_KEY)) return;
       const height = landing.offsetHeight;
       const y = window.scrollY;
       if (y <= 0 || y >= height - 1) return;
-      window.scrollTo({ top: y > 40 ? height : 0, behavior: reduced ? "auto" : "smooth" });
+      glide(y > 40 ? height : 0);
     };
     const onTouchStart = () => {
       touching = true;
@@ -48,6 +48,7 @@ export default function LandingPass() {
         return;
       }
       window.clearTimeout(settle);
+      stopGlide();
       // Target taken before the landing goes: reading scrollY after the class is
       // added forces a layout, the browser's own scroll anchoring already moves
       // the page up by the landing's height, and subtracting it again threw the
@@ -79,8 +80,8 @@ export default function LandingPass() {
       }
       if (e.deltaY > 0 && window.scrollY < landing.offsetHeight - 2) {
         e.preventDefault();
-        busy = now + 900;
-        window.scrollTo({ top: landing.offsetHeight, behavior: reduced ? "auto" : "smooth" });
+        busy = now + 1000;
+        glide(landing.offsetHeight);
       }
     };
 

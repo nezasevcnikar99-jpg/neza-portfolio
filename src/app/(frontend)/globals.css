@@ -2870,8 +2870,12 @@ html.landing-passed section.landing {
   left: 50%;
   bottom: calc(100lvh - 100svh + var(--bar-pad) + 26px);
   transform: translateX(-50%);
-  z-index: 3;
+  /* Above the band with the line, which would otherwise take the click. */
+  z-index: 5;
   pointer-events: auto;
+  /* A larger target than the words, with the words where they were. */
+  padding: 10px 14px;
+  margin-bottom: -10px;
   /* Smaller and spaced, so it reads as a way on, not as a caption. */
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -2882,8 +2886,14 @@ html.landing-passed section.landing {
   transition: color 0.2s ease;
 }
 
-.ps-down:hover {
+.ps-down:hover,
+.ps-down:focus-visible {
   color: var(--ink);
+}
+
+.ps-down:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
 }
 
 .ps-down b {
@@ -3040,25 +3050,10 @@ html.landing-passed section.landing {
   display: none;
 }
 
-/* A project is two stops, not one long road: the pictures, and below them
-   the writing. A scroll down from the pictures carries you to the writing;
-   back up from its top carries you to the pictures again. Inside the
-   writing, and down to the foot, the page scrolls freely. */
-html:has(.ps) {
-  scroll-snap-type: y mandatory;
-}
-
+/* A project is two stops, the pictures and the writing (StageMotion carries
+   you between them); inside the writing the page scrolls freely. */
 .ps {
-  scroll-snap-align: start;
   scroll-margin-top: var(--bar);
-}
-
-.ps-info {
-  scroll-snap-align: start;
-}
-
-.has-topbar:has(.ps) > .site-foot {
-  scroll-snap-align: end;
 }
 
 /* A piece on screen keeps its colour picture on a layer of its own, so the
@@ -3554,5 +3549,59 @@ a.pg-lines:hover {
 @media (hover: none) {
   .bd-cap {
     opacity: 1;
+  }
+}
+
+/* --- Page changes ---------------------------------------------------------
+   A project opened from the index rises in as the index fades; closed with
+   the cross, it sinks away and the index settles back from above. The bar
+   stays where it is and only its words change. */
+::view-transition-group(topbar) {
+  animation-duration: 0.36s;
+  z-index: 50;
+}
+
+::view-transition-old(.page-forward),
+::view-transition-old(.page-back) {
+  animation: page-leave 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-old(.page-back) {
+  --page-shift: 18px;
+}
+::view-transition-old(.page-forward) {
+  --page-shift: -12px;
+}
+
+::view-transition-new(.page-forward),
+::view-transition-new(.page-back) {
+  animation: page-arrive 0.46s cubic-bezier(0.2, 0, 0, 1) 0.1s both;
+}
+::view-transition-new(.page-forward) {
+  --page-from: 22px;
+}
+::view-transition-new(.page-back) {
+  --page-from: -14px;
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+    transform: translateY(var(--page-shift, 0));
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--page-from, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
