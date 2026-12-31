@@ -7,8 +7,9 @@ import { href, T, type Lang } from "@/lib/i18n";
  * The desktop's quiet masthead over the index and a project: the name on the
  * left, where you are in the middle, the pages and the language on the right.
  * On a project the pages give way to a cross that closes it. It stays at the
- * top while the page moves under it. On a phone the pages drop to a second
- * row of their own, under the name, as on Niansa.
+ * top while the page moves under it. On a phone the bar keeps only the name
+ * and a menu that opens the pages and the language; on a project only the
+ * title and the cross.
  */
 export default async function TopBar({
   lang = "sl",
@@ -67,9 +68,17 @@ export default async function TopBar({
         )}
       </nav>
       {!close && (
-        <nav className="topbar-sub">
-          {pages}
-        </nav>
+        <details className="topbar-menu">
+          <summary>{lang === "en" ? "menu" : "meni"}</summary>
+          <nav>
+            {pages}
+            {other && (
+              <Link href={other} hrefLang={lang === "sl" ? "en" : "sl"} aria-label={t.switchLabel}>
+                {lang === "sl" ? "English" : "Slovenščina"}
+              </Link>
+            )}
+          </nav>
+        </details>
       )}
     </div>
   );

@@ -2094,7 +2094,7 @@ html.landing-passed section.landing {
 .has-topbar > .head,
 .has-topbar > .strip-wrap,
 .has-topbar > .project-grid:not(.essay-grid),
-.topbar-sub {
+.topbar-menu {
   display: none;
 }
 
@@ -2976,11 +2976,14 @@ html.landing-passed section.landing {
   }
   /* A second row under the name: the pages on the index, the title on a
      project, as Niansa sets them. */
-  .has-topbar:has(.topbar-sub) {
-    --bar: 104px;
-  }
   /* On a project the name steps aside: the title alone in the middle, the
      cross on the right, one row. */
+  .has-topbar:has(.topbar-title) {
+    --bar: 76px;
+  }
+  .topbar:has(.topbar-title) {
+    padding-top: 34px;
+  }
   .topbar:has(.topbar-title) .topbar-name {
     visibility: hidden;
   }
@@ -2993,7 +2996,6 @@ html.landing-passed section.landing {
   /* Small to look at, big enough for a thumb: each link and button reaches
      about 44px, without moving anything. */
   .topbar a,
-  .topbar-sub a,
   .bd-filters button {
     padding: 14px 8px;
     margin: -14px -8px;
@@ -3036,12 +3038,50 @@ html.landing-passed section.landing {
   .topbar-x {
     font-size: 20px;
   }
-  .topbar-sub {
-    grid-column: 1 / -1;
+  /* The index: the name and a menu, nothing else; where you are is
+     already said by the filters below. */
+  .topbar:not(:has(.topbar-title)) .topbar-mid,
+  .topbar:not(:has(.topbar-title)) .topbar-r,
+  .topbar-lang {
+    display: none;
+  }
+  .topbar-menu {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .topbar-menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 8px;
+    margin: -14px -8px;
+    color: var(--ink);
+  }
+  .topbar-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .topbar-menu[open] summary {
+    color: var(--faint);
+  }
+  /* The pages and the language, one under another, under the bar. */
+  .topbar-menu nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--bar);
+    z-index: 40;
     display: flex;
-    justify-content: center;
-    gap: 22px;
-    color: var(--muted);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 4px var(--page-pad) 24px;
+    background: var(--sheet);
+    font-size: 15px;
+  }
+  .topbar-menu nav a {
+    padding: 10px 0;
+    margin: 0;
   }
 
   /* The index's band: the filters, then the line. A phone has the strip
