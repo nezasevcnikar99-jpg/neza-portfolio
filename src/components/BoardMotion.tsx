@@ -125,15 +125,40 @@ export default function BoardMotion() {
       if (root.dataset.view === "grid") draw();
     };
 
-    // A piece beside the middle is brought in rather than opened.
-    const onItemClick = (e: MouseEvent) => {
+    // In the strip a click on the middle piece opens it; anywhere else it
+    // moves the strip, back on the left half and on on the right, and the
+    // pointer says so.
+    const cursor = stage.querySelector<HTMLElement>(".ps-cursor");
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const way = (e: MouseEvent) => {
+      if (!strip || root.dataset.view !== "strip") return 0;
       const el = (e.target as HTMLElement).closest<HTMLElement>(".bd-it");
-      if (!el || !strip) return;
-      const i = shown.indexOf(el);
-      if (i !== strip.current) {
-        e.preventDefault();
-        strip.go(i);
-      }
+      if (el && shown.indexOf(el) === strip.current) return 0;
+      const r = stage.getBoundingClientRect();
+      const d = e.clientX < r.left + r.width / 2 ? -1 : 1;
+      const next = strip.current + d;
+      return next < 0 || next >= shown.length ? 0 : d;
+    };
+    const onStageMove = (e: MouseEvent) => {
+      if (!cursor || !fine.matches) return;
+      const d = way(e);
+      cursor.textContent = d ? (d < 0 ? cursor.dataset.back : cursor.dataset.next) ?? "" : "";
+      cursor.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
+      cursor.classList.toggle("is-on", d !== 0);
+      stage.classList.toggle("is-stepping", d !== 0);
+    };
+    const onStageLeave = () => {
+      cursor?.classList.remove("is-on");
+      stage.classList.remove("is-stepping");
+    };
+    const onItemClick = (e: MouseEvent) => {
+      if (!strip || root.dataset.view !== "strip") return;
+      const d = way(e);
+      const el = (e.target as HTMLElement).closest<HTMLElement>(".bd-it");
+      if (el && shown.indexOf(el) === strip.current) return;
+      e.preventDefault();
+      if (d) strip.step(d);
+      onStageMove(e);
     };
 
     const onView = (e: Event) => setView((e.currentTarget as HTMLButtonElement).dataset.v ?? "grid");
@@ -165,6 +190,8 @@ export default function BoardMotion() {
     viewButtons.forEach((b) => b.addEventListener("click", onView));
     filterButtons.forEach((b) => b.addEventListener("click", onFilter));
     stage.addEventListener("click", onItemClick);
+    stage.addEventListener("mousemove", onStageMove);
+    stage.addEventListener("mouseleave", onStageLeave);
     window.addEventListener("resize", onResize);
 
     root.classList.add("is-live");
@@ -190,6 +217,8 @@ export default function BoardMotion() {
       viewButtons.forEach((b) => b.removeEventListener("click", onView));
       filterButtons.forEach((b) => b.removeEventListener("click", onFilter));
       stage.removeEventListener("click", onItemClick);
+      stage.removeEventListener("mousemove", onStageMove);
+      stage.removeEventListener("mouseleave", onStageLeave);
       window.removeEventListener("resize", onResize);
     };
   }, []);

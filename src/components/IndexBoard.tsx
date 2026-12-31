@@ -60,6 +60,13 @@ export default function IndexBoard({ projects, lang = "sl" }: { projects: Projec
           <i />
         </span>
         <p className="bd-scap" aria-live="polite" />
+        {/* Beside the middle the pointer says which way a click goes. */}
+        <span
+          className="ps-cursor"
+          aria-hidden="true"
+          data-back={lang === "en" ? "← back" : "← nazaj"}
+          data-next={lang === "en" ? "next →" : "naprej →"}
+        />
       </div>
 
       <div className="bd-foot">
