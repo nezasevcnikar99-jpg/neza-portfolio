@@ -3071,6 +3071,13 @@ html:has(.ps) {
   gap: 56px;
 }
 
+/* A short page still fills the screen, so the foot stays at the bottom. */
+.has-topbar > .pg {
+  box-sizing: border-box;
+  min-height: calc(100svh - var(--bar) - var(--foot));
+  align-content: start;
+}
+
 .pg-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
