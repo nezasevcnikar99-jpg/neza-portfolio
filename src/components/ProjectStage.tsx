@@ -1,6 +1,10 @@
 import type { Slide } from "./ProjectGallery";
 import StageMotion from "./StageMotion";
 import type { Lang } from "@/lib/i18n";
+import { fit } from "@/lib/fit";
+
+/** Across a phone; a little over half of a desktop. */
+const SIZES = "(max-width: 900px) 100vw, 60vw";
 
 /**
  * A project on a desktop: its pictures as a strip, one large in the middle
@@ -19,10 +23,10 @@ export default function ProjectStage({ slides, title, lang = "sl" }: { slides: S
       {pictures.map((s, i) => (
         <figure key={i} className="ps-it" data-cap={s.caption ?? ""}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.image!.url!} alt="" className="is-bw" loading={i < 3 ? "eager" : "lazy"} decoding="async" draggable={false} />
+          <img {...fit(s.image!, SIZES)} alt="" className="is-bw" loading={i < 3 ? "eager" : "lazy"} decoding="async" draggable={false} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={s.image!.url!}
+            {...fit(s.image!, SIZES)}
             alt={s.image!.alt || title}
             className="is-col"
             loading={i < 3 ? "eager" : "lazy"}

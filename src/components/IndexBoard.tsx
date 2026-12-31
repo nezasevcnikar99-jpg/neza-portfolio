@@ -5,6 +5,7 @@ import type { Project } from "@/lib/projects";
 import { href, kind, localize, type Lang } from "@/lib/i18n";
 import { GROUPS } from "./IndexStrip";
 import BoardMotion from "./BoardMotion";
+import { fit } from "@/lib/fit";
 
 const groupOf = (category?: string | null) =>
   category === "Esej" ? "esej" : category === "Grafično oblikovanje" ? "graf" : "arh";
@@ -106,12 +107,15 @@ function Face({ p, hero, eager }: { p: Project; hero: Media | null; eager: boole
   const style = hero.showWhole ? undefined : { objectPosition: `${x}% ${y}%` };
   const cls = hero.showWhole ? " is-whole" : "";
   const loading = eager ? "eager" : "lazy";
+  // Two cells wide at most in the grid, a third of the screen in the strip;
+  // on a phone two thirds of it.
+  const pic = fit(hero, "(max-width: 900px) 70vw, 40vw");
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={hero.url!} alt="" className={`is-bw${cls}`} style={style} loading={loading} decoding="async" draggable={false} />
+      <img {...pic} alt="" className={`is-bw${cls}`} style={style} loading={loading} decoding="async" draggable={false} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={hero.url!} alt={hero.alt || p.title} className={`is-col${cls}`} style={style} loading={loading} decoding="async" draggable={false} />
+      <img {...pic} alt={hero.alt || p.title} className={`is-col${cls}`} style={style} loading={loading} decoding="async" draggable={false} />
     </>
   );
 }

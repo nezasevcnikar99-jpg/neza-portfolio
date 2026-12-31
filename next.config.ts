@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
         pathname: "/api/media/file/**",
       },
     ],
+    // The uploads live in Vercel Blob; resized there for each screen.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
+    ],
+    qualities: [75],
   },
   // sharp loads its libvips binary at runtime through dlopen, which file
   // tracing cannot see. Without these the deployed server throws
