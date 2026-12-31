@@ -146,6 +146,8 @@ const STATEMENTS = [
   `UPDATE "home" SET "hero_description_en" = 'Portfolio' WHERE "hero_description_en" IS NULL`,
   `ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "phone" varchar`,
   `ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "linkedin" varchar`,
+  `ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "contact_text" varchar`,
+  `ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "contact_text_en" varchar`,
   // The phone from the CV, filled in once: only while the settings have not been
   // saved since, so clearing it in the admin sticks.
   `UPDATE "settings" SET "phone" = '+386 64 148 632'

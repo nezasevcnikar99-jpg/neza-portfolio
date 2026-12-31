@@ -602,6 +602,14 @@ export interface Setting {
    * Npr. https://www.linkedin.com/in/… – pusti prazno, če ga ni.
    */
   linkedin?: string | null;
+  /**
+   * Stavek pod e-pošto. Če je prazno, piše: »Prostor, ki išče zgodbo, ali zgodba, ki išče prostor – pišite mi.«
+   */
+  contactText?: string | null;
+  /**
+   * Če je prazno, piše: »A space in search of a story, or a story in search of a space – write to me.«
+   */
+  contactTextEn?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -658,6 +666,8 @@ export interface SettingsSelect<T extends boolean = true> {
   searchVisible?: T;
   phone?: T;
   linkedin?: T;
+  contactText?: T;
+  contactTextEn?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -43,5 +43,21 @@ export const Settings: GlobalConfig = {
       label: "LinkedIn (celoten naslov profila)",
       admin: { description: "Npr. https://www.linkedin.com/in/… – pusti prazno, če ga ni." },
     },
+    {
+      name: "contactText",
+      type: "textarea",
+      label: "Besedilo na strani Kontakt",
+      admin: {
+        description: "Stavek pod e-pošto. Če je prazno, piše: »Prostor, ki išče zgodbo, ali zgodba, ki išče prostor – pišite mi.«",
+      },
+    },
+    {
+      name: "contactTextEn",
+      type: "textarea",
+      label: "Besedilo na strani Kontakt (English)",
+      admin: {
+        description: "Če je prazno, piše: »A space in search of a story, or a story in search of a space – write to me.«",
+      },
+    },
   ],
 };

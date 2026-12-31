@@ -40,7 +40,9 @@ export default async function ContactView({ lang }: { lang: Lang }) {
 
         <div className="pg-row">
           <span />
-          <p className="pg-text">{t.contactText}</p>
+          <p className="pg-text">
+            {(lang === "en" ? settings.contactTextEn : settings.contactText)?.trim() || t.contactText}
+          </p>
         </div>
       </main>
 
