@@ -2976,15 +2976,35 @@ html.landing-passed section.landing {
   }
   /* A second row under the name: the pages on the index, the title on a
      project, as Niansa sets them. */
-  .has-topbar:has(.topbar-sub),
-  .has-topbar:has(.topbar-title) {
+  .has-topbar:has(.topbar-sub) {
     --bar: 104px;
   }
+  /* On a project the name steps aside: the title alone in the middle, the
+     cross on the right, one row. */
+  .topbar:has(.topbar-title) .topbar-name {
+    visibility: hidden;
+  }
   .topbar:has(.topbar-title) .topbar-mid {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-self: center;
-    max-width: none;
+    grid-row: 1;
+    grid-column: 2;
+    max-width: 58vw;
+  }
+
+  /* Small to look at, big enough for a thumb: each link and button reaches
+     about 44px, without moving anything. */
+  .topbar a,
+  .topbar-sub a,
+  .bd-filters button {
+    padding: 14px 8px;
+    margin: -14px -8px;
+  }
+  .ps-down {
+    padding: 14px 10px;
+    margin-bottom: -14px;
+  }
+  .topbar-x {
+    padding: 12px 14px;
+    margin: -12px -14px;
   }
 
   .topbar {
