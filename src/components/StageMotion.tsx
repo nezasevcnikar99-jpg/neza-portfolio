@@ -72,6 +72,34 @@ export default function StageMotion() {
       target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     };
 
+    // Two stops, the pictures and the writing: a turn of the wheel between
+    // them carries you all the way, never part of the way. (A finger and a
+    // trackpad's glide are caught by the page's scroll snapping.)
+    const info = document.getElementById("opis");
+    let busy = 0;
+    const onPageWheel = (e: WheelEvent) => {
+      if (!info || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return;
+      const now = performance.now();
+      // Where the writing stands just under the bar: as far below the
+      // pictures' top as it is now, wherever the page has scrolled to.
+      const stop = Math.round(info.getBoundingClientRect().top - stage.getBoundingClientRect().top);
+      const y = window.scrollY;
+      if (now < busy) {
+        if (y < stop + 4) e.preventDefault();
+        return;
+      }
+      if (e.deltaY > 0 && y < stop - 2) {
+        e.preventDefault();
+        busy = now + 800;
+        window.scrollTo({ top: stop, behavior: reduced ? "auto" : "smooth" });
+      } else if (e.deltaY < 0 && y > 0 && y <= stop + 2) {
+        e.preventDefault();
+        busy = now + 800;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      }
+    };
+    window.addEventListener("wheel", onPageWheel, { passive: false });
+
     zones.forEach((z) => {
       z.addEventListener("mousemove", onMove);
       z.addEventListener("mouseleave", onLeave);
@@ -92,6 +120,7 @@ export default function StageMotion() {
         z.removeEventListener("click", onZoneClick);
       });
       down?.removeEventListener("click", onDown);
+      window.removeEventListener("wheel", onPageWheel);
       window.removeEventListener("resize", onResize);
     };
   }, []);

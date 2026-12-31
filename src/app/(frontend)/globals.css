@@ -2956,6 +2956,27 @@ html.landing-passed section.landing {
   display: none;
 }
 
+/* A project is two stops, not one long road: the pictures, and below them
+   the writing. A scroll down from the pictures carries you to the writing;
+   back up from its top carries you to the pictures again. Inside the
+   writing, and down to the foot, the page scrolls freely. */
+html:has(.ps) {
+  scroll-snap-type: y mandatory;
+}
+
+.ps {
+  scroll-snap-align: start;
+  scroll-margin-top: var(--bar);
+}
+
+.ps-info {
+  scroll-snap-align: start;
+}
+
+.has-topbar:has(.ps) > .site-foot {
+  scroll-snap-align: end;
+}
+
 /* Strips take a finger's sideways drag; up and down still scroll the page. */
 .bd-stage,
 .ps {
@@ -3064,7 +3085,8 @@ html.landing-passed section.landing {
   .topbar-menu[open] summary {
     color: var(--faint);
   }
-  /* The pages and the language, one under another, under the bar. */
+  /* The pages and the language in one row under the name, in the middle,
+     each with its slash, as the filters below. */
   .topbar-menu nav {
     position: fixed;
     left: 0;
@@ -3072,16 +3094,19 @@ html.landing-passed section.landing {
     top: var(--bar);
     z-index: 40;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
-    padding: 4px var(--page-pad) 24px;
+    justify-content: center;
+    gap: 22px;
+    padding: 2px var(--page-pad) 22px;
     background: var(--sheet);
-    font-size: 15px;
+    color: var(--muted);
+    font-size: 12px;
   }
   .topbar-menu nav a {
-    padding: 10px 0;
-    margin: 0;
+    padding: 14px 4px;
+    margin: -14px -4px;
+  }
+  .topbar-menu nav a::before {
+    content: "/";
   }
 
   /* The index's band: the filters, then the line. A phone has the strip

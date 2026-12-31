@@ -74,7 +74,7 @@ export default async function TopBar({
             {pages}
             {other && (
               <Link href={other} hrefLang={lang === "sl" ? "en" : "sl"} aria-label={t.switchLabel}>
-                {lang === "sl" ? "English" : "Slovenščina"}
+                {lang === "sl" ? "EN" : "SL"}
               </Link>
             )}
           </nav>
