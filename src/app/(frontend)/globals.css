@@ -3608,6 +3608,14 @@ a.pg-lines:hover {
   ::view-transition-old(.page-forward) {
     display: none;
   }
+  /* The bar is a different height on a project; it is simply replaced. */
+  ::view-transition-group(topbar),
+  ::view-transition-new(topbar) {
+    animation: none;
+  }
+  ::view-transition-old(topbar) {
+    display: none;
+  }
   ::view-transition-old(.page-back) {
     animation: page-fade-out 0.18s linear both;
   }
