@@ -45,8 +45,15 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
   let t0 = 0;
   let raf = 0;
 
-  const layout = () => {
-    const big = items[0]?.offsetWidth ?? 0;
+  // Sizes are read once, not every frame: a frame only writes.
+  let big = 0;
+  let half = 0;
+  const measure = () => {
+    big = items[0]?.offsetWidth ?? 0;
+    half = (items[0]?.parentElement?.clientWidth ?? window.innerWidth) / 2;
+  };
+
+  const render = () => {
     const small = big * o.small;
     const gap = big * o.gap;
     items.forEach((el, i) => {
@@ -55,19 +62,29 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
       const t = Math.min(1, a);
       const scale = 1 - (1 - o.small) * t;
       const x = Math.sign(d) * (t * (big / 2 + gap + small / 2) + Math.max(0, a - 1) * (small + gap));
+      // A piece wholly off the screen is not drawn at all, so a phone only
+      // ever moves the one or two pictures that can be seen.
+      const off = Math.abs(x) - (big * scale) / 2 > half + 8;
+      el.style.visibility = off ? "hidden" : "";
+      if (off) return;
       el.style.transform = `translate3d(${x}px,0,0) scale(${scale})`;
       el.style.opacity = o.fade ? String(1 - Math.min(0.55, t * 0.55)) : "";
-      el.style.visibility = a > 6 ? "hidden" : "";
-      el.classList.toggle("is-current", a < 0.5);
+      const now = a < 0.5;
+      if (el.classList.contains("is-current") !== now) el.classList.toggle("is-current", now);
       const c = colours[i];
       if (c) c.style.opacity = String(1 - t);
     });
   };
 
+  const layout = () => {
+    measure();
+    render();
+  };
+
   const tick = (now: number) => {
     const k = reduced ? 1 : Math.min(1, (now - t0) / DURATION);
     pos = from + (target - from) * ease(k);
-    layout();
+    render();
     if (k < 1) raf = requestAnimationFrame(tick);
     else {
       pos = target;
@@ -104,11 +121,10 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
 
   // One piece's step, in pixels: the middle piece's half, the gap, the next
   // one's half. A drag of that far moves the strip by one whole piece.
-  const unit = () => {
-    const big = items[0]?.offsetWidth ?? 1;
-    return big / 2 + big * o.gap + (big * o.small) / 2;
-  };
+  const unit = () => Math.max(1, big / 2 + big * o.gap + (big * o.small) / 2);
 
+  // A finger sends more moves than the screen has frames: draw once a frame.
+  let held = 0;
   const drag = (px: number) => {
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
@@ -119,10 +135,16 @@ export function createStrip(initial: HTMLElement[], o: Options): Strip {
     if (p > last) p = last + (p - last) / 3;
     pos = p;
     from = p;
-    layout();
+    if (!held)
+      held = requestAnimationFrame(() => {
+        held = 0;
+        render();
+      });
   };
 
   const release = (d: number) => {
+    if (held) cancelAnimationFrame(held);
+    held = 0;
     const n = Math.max(0, Math.min(items.length - 1, target + d));
     from = pos;
     if (n !== target) {
