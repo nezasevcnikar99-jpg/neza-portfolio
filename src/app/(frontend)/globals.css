@@ -2157,8 +2157,14 @@ html:not(.landing-passed) .after-landing {
     --foot: 64px;
     --foot-pad: 24px;
   }
-  .has-topbar:has(.topbar-title) > .site-foot .site-foot-name {
+  /* The name is already in the bar on every page: the foot has only the
+     mail and the year. */
+  .has-topbar > .site-foot .site-foot-name {
     display: none;
+  }
+  .has-topbar > .site-foot {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "mail year";
   }
 }
 
@@ -3522,34 +3528,23 @@ a.pg-lines:hover {
   }
 
   .has-topbar > .site-foot {
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "name mail";
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "mail year";
     font-size: 12px;
   }
   .has-topbar > .site-foot .site-foot-name {
     font-size: 12px;
   }
   .has-topbar > .site-foot .site-foot-mail {
-    justify-self: end;
+    justify-self: start;
     font-size: 12px;
   }
   .has-topbar > .site-foot .site-foot-year {
-    display: none;
+    font-size: 12px;
   }
   .has-topbar:has(.topbar-title) {
     --foot: 58px;
     --foot-pad: 20px;
-  }
-  .has-topbar:has(.topbar-title) > .site-foot {
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "mail year";
-  }
-  .has-topbar:has(.topbar-title) > .site-foot .site-foot-mail {
-    justify-self: start;
-  }
-  .has-topbar:has(.topbar-title) > .site-foot .site-foot-year {
-    display: block;
-    font-size: 12px;
   }
 }
 
