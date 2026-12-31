@@ -3597,6 +3597,37 @@ a.pg-lines:hover {
   }
 }
 
+/* A phone: opening a project changes at once (the index lingering under it
+   looked wrong there); closing it is a plain short fade, no movement. */
+@media (max-width: 900px) {
+  ::view-transition-old(.page-forward),
+  ::view-transition-new(.page-forward),
+  ::view-transition-group(.page-forward) {
+    animation: none;
+  }
+  ::view-transition-old(.page-forward) {
+    display: none;
+  }
+  ::view-transition-old(.page-back) {
+    animation: page-fade-out 0.18s linear both;
+  }
+  ::view-transition-new(.page-back) {
+    animation: page-fade-in 0.28s ease-out both;
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
