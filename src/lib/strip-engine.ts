@@ -183,13 +183,19 @@ export function stripInput(
   { vertical, active }: { vertical: () => boolean; active: () => boolean }
 ) {
   // One swipe, one picture. A trackpad or a free-spinning wheel keeps sending
-  // events long after the hand has stopped (momentum), so after a step the
-  // strip waits until the events have been quiet for a moment before it
-  // listens again — a time limit alone let the tail of a swipe move it twice.
+  // events long after the hand has stopped (momentum), ever weaker. After a
+  // step the strip ignores that fading tail, but a new swipe shows itself at
+  // once — the events grow strong again, or turn the other way — and is
+  // taken straight away rather than waited out.
   let acc = 0;
   let held = false;
   let since = 0;
   let quiet = 0;
+  let last = 0;
+  let lastSign = 0;
+  // A swipe still gathers speed for a moment after it has moved the strip;
+  // only once it has begun to fade can a rise mean a new one.
+  let fading = false;
   const release = () => {
     held = false;
     acc = 0;
@@ -200,22 +206,31 @@ export function stripInput(
     const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     if (!side && !vertical()) return;
     e.preventDefault();
+    const delta = side ? e.deltaX : e.deltaY;
+    const mag = Math.abs(delta);
+    const sign = Math.sign(delta);
     if (held) {
       window.clearTimeout(quiet);
-      // Never held for ever: a long steady scroll still moves on, gently.
-      if (performance.now() - since > 1500) release();
+      if (mag < last * 0.97) fading = true;
+      const fresh = (fading && mag > 10 && mag > last * 1.6) || (sign !== 0 && sign !== lastSign && mag > 4);
+      last = mag;
+      if (sign) lastSign = sign;
+      if (fresh || performance.now() - since > 1000) release();
       else {
-        quiet = window.setTimeout(release, 220);
+        quiet = window.setTimeout(release, 160);
         return;
       }
     }
-    acc += side ? e.deltaX : e.deltaY;
+    last = mag;
+    if (sign) lastSign = sign;
+    acc += delta;
     if (Math.abs(acc) > 40) {
       s.step(Math.sign(acc));
       acc = 0;
       held = true;
+      fading = false;
       since = performance.now();
-      quiet = window.setTimeout(release, 220);
+      quiet = window.setTimeout(release, 160);
     }
   };
   // A finger or the mouse held down carries the strip with it; let go past a
