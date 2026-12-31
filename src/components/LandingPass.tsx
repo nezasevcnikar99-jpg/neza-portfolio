@@ -34,9 +34,36 @@ export default function LandingPass() {
       window.removeEventListener("scroll", onScroll);
     };
 
+    // A light push down from the landing carries you the whole way to the
+    // work, as between a project's pictures and its writing; the rest of the
+    // same swipe is swallowed, so it does not run on into the page.
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let busy = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (root.classList.contains(LANDING_KEY)) {
+        if (performance.now() < busy) e.preventDefault();
+        return;
+      }
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return;
+      const now = performance.now();
+      if (now < busy) {
+        e.preventDefault();
+        return;
+      }
+      if (e.deltaY > 0 && window.scrollY < landing.offsetHeight - 2) {
+        e.preventDefault();
+        busy = now + 900;
+        window.scrollTo({ top: landing.offsetHeight, behavior: reduced ? "auto" : "smooth" });
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+    };
   }, []);
 
   return null;
