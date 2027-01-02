@@ -1080,6 +1080,22 @@ html.landing-passed section.landing {
   padding: 0;
 }
 
+/* A touch screen: the landing lies over the page instead of above it, and the
+   finger moves it away (LandingPass), so the page itself never has to scroll
+   it off. Until it has gone, the page under it stays put. */
+html.landing-touch:not(.landing-passed) {
+  overflow: hidden;
+}
+html.landing-touch section.landing {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  z-index: 60;
+  touch-action: none;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
 /* Rides over the landing rather than pushing it. */
 .after-landing {
   position: relative;

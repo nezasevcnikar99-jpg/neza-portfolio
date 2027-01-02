@@ -23,7 +23,7 @@ export default async function HomeView({ lang }: { lang: Lang }) {
       <script
         dangerouslySetInnerHTML={{
           __html:
-            "try{if(sessionStorage.getItem('landing-passed'))document.documentElement.classList.add('landing-passed')}catch(e){}",
+            "try{var h=document.documentElement;if(sessionStorage.getItem('landing-passed'))h.classList.add('landing-passed');else if(matchMedia('(pointer: coarse)').matches)h.classList.add('landing-touch')}catch(e){}",
         }}
       />
       <LandingPass />

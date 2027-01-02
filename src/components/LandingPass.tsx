@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { glide, gliding, stopGlide } from "@/lib/glide";
 
 export const LANDING_KEY = "landing-passed";
+export const TOUCH_KEY = "landing-touch";
 
 /**
  * Takes the landing out once the grid has slid all the way over it, and moves
@@ -16,6 +17,15 @@ export default function LandingPass() {
     const root = document.documentElement;
     const landing = document.querySelector<HTMLElement>(".landing");
     if (!landing || root.classList.contains(LANDING_KEY)) return;
+
+    // On a touch screen the landing does not scroll at all: it lies over the
+    // page, follows the finger up and, let go, slides away in one movement the
+    // screen draws by itself. Scrolling it away instead meant the script had to
+    // take over from the phone's own glide, and the hand-over stuttered.
+    if (window.matchMedia("(pointer: coarse)").matches && (root.classList.contains(TOUCH_KEY) || window.scrollY < 2)) {
+      root.classList.add(TOUCH_KEY);
+      return slideAway(root, landing);
+    }
 
     // A finger's push that comes to rest part of the way (a phone's glide
     // stops where it likes) is carried the rest of the way to the work; one
@@ -102,4 +112,98 @@ export default function LandingPass() {
   }, []);
 
   return null;
+}
+
+function slideAway(root: HTMLElement, landing: HTMLElement) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = "cubic-bezier(0.22, 0.61, 0.36, 1)";
+  let startY = 0;
+  let lastY = 0;
+  let lastT = 0;
+  let dy = 0;
+  let v = 0;
+  let dragging = false;
+  let gone = false;
+  let timer = 0;
+
+  const move = (y: number, ms = 0) => {
+    landing.style.transition = ms ? `transform ${ms}ms ${ease}` : "none";
+    landing.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
+  };
+
+  const pass = () => {
+    root.classList.add(LANDING_KEY);
+    landing.style.transition = "";
+    landing.style.transform = "";
+    window.scrollTo(0, 0);
+    try {
+      sessionStorage.setItem(LANDING_KEY, "1");
+    } catch {
+      // Private windows can refuse storage; the landing then just returns next visit.
+    }
+  };
+
+  const leave = () => {
+    if (gone) return;
+    gone = true;
+    dragging = false;
+    if (reduced) return pass();
+    const h = landing.offsetHeight;
+    const left = h + Math.min(0, dy);
+    // A quick flick goes at its own speed, a slow push still goes briskly.
+    const ms = Math.round(Math.min(520, Math.max(300, left / Math.max(Math.abs(v), 1.6))));
+    move(-h, ms);
+    timer = window.setTimeout(pass, ms + 40);
+  };
+
+  const onStart = (e: TouchEvent) => {
+    if (gone) return;
+    const y = e.touches[0].clientY;
+    startY = lastY = y;
+    lastT = e.timeStamp;
+    dy = 0;
+    v = 0;
+    dragging = true;
+    move(0);
+  };
+  const onMove = (e: TouchEvent) => {
+    if (!dragging) return;
+    e.preventDefault();
+    const y = e.touches[0].clientY;
+    const dt = Math.max(1, e.timeStamp - lastT);
+    v = 0.7 * ((y - lastY) / dt) + 0.3 * v;
+    lastY = y;
+    lastT = e.timeStamp;
+    dy = y - startY;
+    move(Math.min(0, dy));
+  };
+  const onEnd = (e: TouchEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    // A finger that stopped before it lifted has no speed left.
+    if (e.timeStamp - lastT > 90) v = 0;
+    const tap = Math.abs(dy) < 6 && (e.target as Element | null)?.closest?.(".landing-bottom");
+    if (dy < -36 || v < -0.3 || tap) leave();
+    else move(0, dy < 0 ? 320 : 0);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+      e.preventDefault();
+      leave();
+    }
+  };
+
+  landing.addEventListener("touchstart", onStart, { passive: true });
+  landing.addEventListener("touchmove", onMove, { passive: false });
+  landing.addEventListener("touchend", onEnd, { passive: true });
+  landing.addEventListener("touchcancel", onEnd, { passive: true });
+  window.addEventListener("keydown", onKey);
+  return () => {
+    window.clearTimeout(timer);
+    landing.removeEventListener("touchstart", onStart);
+    landing.removeEventListener("touchmove", onMove);
+    landing.removeEventListener("touchend", onEnd);
+    landing.removeEventListener("touchcancel", onEnd);
+    window.removeEventListener("keydown", onKey);
+  };
 }
